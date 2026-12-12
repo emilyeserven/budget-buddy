@@ -38,3 +38,6 @@ storybook-static/
 
 # Claude Code agent worktrees (ephemeral isolated checkouts)
 .claude/worktrees/
+
+# Real bank/card CSV exports used as local samples (private financial data)
+sampledata/
