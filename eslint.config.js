@@ -1,6 +1,8 @@
 import emilyConfig from "@emilyeserven/eslint-config";
 import globals from "globals";
 
+import { localRules } from "./scripts/eslint-rules/max-if-conditions.mjs";
+
 /**
  * Flat ESLint config.
  *
@@ -52,6 +54,19 @@ export default [
     ],
   },
   ...emilyConfigWithCap,
+  {
+    // Repo-local rules (scripts/eslint-rules/). An `if` chaining more than two `&&`/`||`
+    // conditions must name the condition as a boolean first — see CLAUDE.md → Conventions.
+    files: ["**/*.{js,mjs,ts,tsx}"],
+    plugins: {
+      local: localRules,
+    },
+    rules: {
+      "local/max-if-conditions": ["error", {
+        max: 2,
+      }],
+    },
+  },
   {
     // Plain-Node JavaScript (gateway entrypoint + repo scripts) runs outside the TS pipeline.
     files: ["packages/gateway/**/*.js", "scripts/**/*.{js,mjs}"],
@@ -114,6 +129,7 @@ export default [
     rules: {
       "react-refresh/only-export-components": "off",
       "import/max-dependencies": "off",
+      "local/max-if-conditions": "off",
     },
   },
   {

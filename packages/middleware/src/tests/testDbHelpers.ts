@@ -123,7 +123,8 @@ export function extractParams(node: unknown): unknown[] {
       for (const chunk of n.queryChunks) walk(chunk);
       return;
     }
-    if (typeof n === "string" || typeof n === "number" || typeof n === "boolean") {
+    const isPrimitiveParam = typeof n === "string" || typeof n === "number" || typeof n === "boolean";
+    if (isPrimitiveParam) {
       params.push(n);
     }
   };
@@ -154,10 +155,11 @@ function parseOrderCriterion(node: unknown, keyMap: Map<unknown, string>): Order
   let column: unknown = null;
   let desc = false;
   for (const chunk of node.queryChunks) {
+    const isRawValueChunk = Boolean(chunk) && typeof chunk === "object" && Array.isArray((chunk as { value?: unknown }).value);
     if (is(chunk, Column)) {
       column = chunk;
     }
-    else if (chunk && typeof chunk === "object" && Array.isArray((chunk as { value?: unknown }).value)) {
+    else if (isRawValueChunk) {
       if ((chunk as { value: string[] }).value.join("").includes("desc")) desc = true;
     }
   }
