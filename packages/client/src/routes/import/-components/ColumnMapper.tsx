@@ -9,14 +9,15 @@ import { ARBITRARY_COLUMN } from "../-utils/csvFormat";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MOCK_ACCOUNTS, MOCK_ENTITIES } from "@/lib/mockData";
+import { MOCK_ACCOUNTS, MOCK_CSV_FORMATS, MOCK_ENTITIES } from "@/lib/mockData";
 
 /** "arbitrary" (the default) first, then the known transaction fields. */
 const COLUMN_OPTIONS: CsvColumnType[] = [ARBITRARY_COLUMN, ...TRANSACTION_COLUMNS];
 
-/** Entities that manage an account or export a CSV format — not every commercial merchant. */
+/** Entities that manage an account or own a CSV format — not every commercial merchant. */
 const INSTITUTIONS = MOCK_ENTITIES.filter(entity =>
-  MOCK_ACCOUNTS.some(account => account.institution === entity.id) || Boolean(entity.csvFormat?.length));
+  MOCK_ACCOUNTS.some(account => account.institution === entity.id)
+  || MOCK_CSV_FORMATS.some(format => format.institution === entity.id));
 
 interface IdSelectProps {
   id: string;

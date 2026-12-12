@@ -22,13 +22,11 @@ export const MOCK_ENTITIES: Entity[] = [
     id: MOCK_IDS.bank,
     name: "Maple Bank",
     type: "commercial",
-    csvFormat: [MOCK_IDS.bankFormat],
   },
   {
     id: MOCK_IDS.card,
     name: "Harbor Card Co.",
     type: "commercial",
-    csvFormat: [MOCK_IDS.cardFormat],
   },
   {
     id: MOCK_IDS.grocer,

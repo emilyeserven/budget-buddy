@@ -52,6 +52,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // Match tsconfig `paths`: use the workspace source rather than pnpm's injected copy.
+      "@app/types": fileURLToPath(new URL("../types/src/index.ts", import.meta.url)),
     },
   },
   plugins: [
