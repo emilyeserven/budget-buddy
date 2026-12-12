@@ -12,6 +12,8 @@ coverage/
 # Caches
 .cache/
 .eslintcache
+# TanStack Router generator temp files
+.tanstack/
 **/.fallow/churn.bin
 
 # Env

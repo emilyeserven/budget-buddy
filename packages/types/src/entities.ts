@@ -25,6 +25,4 @@ export interface Entity {
   specialSplitValue?: number;
   /** Transaction ids this entity has charged. */
   entries?: string[];
-  /** CSV format ids this entity exports. */
-  csvFormat?: string[];
 }

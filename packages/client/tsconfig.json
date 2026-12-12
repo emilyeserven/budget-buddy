@@ -7,7 +7,10 @@
     "noEmit": true,
     "useDefineForClassFields": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // Resolve to the workspace source, not pnpm's injected copy in node_modules
+      // (injectWorkspacePackages), so go-to-definition opens packages/types/src.
+      "@app/types": ["../types/src/index.ts"]
     }
   },
   "include": [

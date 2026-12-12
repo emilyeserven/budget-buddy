@@ -49,6 +49,7 @@ pnpm lint:fix         # auto-fix ESLint issues (always run from the repo root)
 pnpm verify:changed   # lint/typecheck/test only changed packages
 pnpm fallow           # dead-code / duplication / complexity audit
 pnpm studio           # Drizzle Studio
+pnpm storybook        # Storybook dev server on :6006 (build-storybook for a static build)
 pnpm push:dev         # run migrate.ts then drizzle-kit push against the local database
 pnpm rename <name>    # one-time rename of scope/package/db names for a new project
 ```
