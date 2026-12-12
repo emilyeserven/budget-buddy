@@ -34,6 +34,22 @@ export function defaultFormatName(
   return name.trim() || formatSourceName(source, entities, accounts) || FALLBACK_FORMAT_NAME;
 }
 
+/**
+ * Why a column mapping can't be saved yet, or `undefined` when it can. A usable format needs a date
+ * (`date` or `datetime`) and a `total`, maps each field at most once, and never mixes `datetime`
+ * with `date`/`time`.
+ */
+export function columnMapProblem(selections: ColumnSelection[]): string | undefined {
+  const mapped = selections.filter(selection => selection !== SKIP_COLUMN);
+  const duplicate = mapped.find((selection, index) => mapped.indexOf(selection) !== index);
+  if (duplicate) return `"${duplicate}" is mapped to more than one column`;
+  const has = (field: TransactionColumn) => mapped.includes(field);
+  if (has("datetime") && (has("date") || has("time"))) return "Map either datetime or date/time, not both";
+  if (!has("date") && !has("datetime")) return "Map a date or datetime column";
+  if (!has("total")) return "Map a total column";
+  return undefined;
+}
+
 /** Turn one dropdown selection per CSV column into a `columnMap`, dropping skipped columns. */
 export function buildColumnMap(selections: ColumnSelection[]): CsvColumnMapping[] {
   return selections.flatMap((transactionCol, columnIndex) =>

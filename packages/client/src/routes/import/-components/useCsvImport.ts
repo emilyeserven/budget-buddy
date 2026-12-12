@@ -61,7 +61,10 @@ export function useCsvImport() {
 
   const handleImport = () => {
     if (!file || !confirmedFormat) return;
-    ingest.mutate(file, {
+    ingest.mutate({
+      file,
+      csvFormatId: confirmedFormat.id,
+    }, {
       onSuccess: () => void navigate({
         to: "/transactions",
       }),

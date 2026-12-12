@@ -8,22 +8,28 @@ import { useCsvFormatStore } from "@/stores/csvFormatStore";
 
 /** Open a Radix Select by its accessible name and pick an option. */
 function choose(selectName: string, optionName: string) {
-  fireEvent.keyDown(screen.getByRole("combobox", {
-    name: selectName,
-  }), {
-    key: "Enter",
-  });
-  fireEvent.click(screen.getByRole("option", {
-    name: optionName,
-  }));
+  fireEvent.keyDown(
+    screen.getByRole("combobox", {
+      name: selectName,
+    }),
+    {
+      key: "Enter",
+    },
+  );
+  fireEvent.click(
+    screen.getByRole("option", {
+      name: optionName,
+    }),
+  );
 }
 
-const saveButton = () => screen.getByRole("button", {
-  name: "Save format",
-});
+const saveButton = () =>
+  screen.getByRole("button", {
+    name: "Save format",
+  });
 
 describe("ColumnMapper", () => {
-  it("can't save until a column is mapped", () => {
+  it("can't save until a date and a total are mapped", () => {
     render(
       <ColumnMapper
         preview={MOCK_CSV_PREVIEW}
@@ -31,6 +37,11 @@ describe("ColumnMapper", () => {
       />,
     );
     expect(saveButton()).toBeDisabled();
+    choose("Map column Date", "date");
+    expect(saveButton()).toBeDisabled();
+    expect(screen.getByText("Map a total column")).toBeInTheDocument();
+    choose("Map column Amount", "total");
+    expect(saveButton()).toBeEnabled();
   });
 
   it("saves the mapped columns under the account's name by default", () => {

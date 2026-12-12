@@ -18,7 +18,9 @@ const NONE = "none";
 
 const COLUMN_OPTIONS: ColumnSelection[] = [SKIP_COLUMN, ...TRANSACTION_COLUMNS];
 
-const INSTITUTIONS = MOCK_ENTITIES.filter(entity => entity.type === "commercial");
+/** Entities that manage an account or export a CSV format — not every commercial merchant. */
+const INSTITUTIONS = MOCK_ENTITIES.filter(entity =>
+  MOCK_ACCOUNTS.some(account => account.institution === entity.id) || Boolean(entity.csvFormat?.length));
 
 interface OptionalIdSelectProps {
   id: string;
@@ -138,7 +140,10 @@ export function ColumnMapper({
           onChange={mapper.setAccount}
         />
       </div>
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-3">
+        {mapper.problem
+          ? <p className="text-sm text-muted-foreground">{mapper.problem}</p>
+          : null}
         <Button
           variant="secondary"
           onClick={mapper.save}

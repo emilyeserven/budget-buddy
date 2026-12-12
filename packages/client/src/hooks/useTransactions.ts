@@ -20,11 +20,14 @@ export function usePreviewCsv() {
   });
 }
 
-/** Ingest an uploaded CSV, then refresh the transactions list. */
+/** Ingest an uploaded CSV with the given CSV format, then refresh the transactions list. */
 export function useIngestCsv() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (file: File) => transactionsApi.ingestCsv(file),
+    mutationFn: ({
+      file, csvFormatId,
+    }: { file: File;
+      csvFormatId: string; }) => transactionsApi.ingestCsv(file, csvFormatId),
     onSuccess: ({
       imported,
     }) => {

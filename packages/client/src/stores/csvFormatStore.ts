@@ -3,6 +3,7 @@ import type { CsvFormat } from "@app/types";
 import { create } from "zustand";
 
 import { MOCK_CSV_FORMATS } from "@/lib/mockData";
+import { randomId } from "@/lib/utils";
 
 /**
  * Known CSV formats — MOCKED (issue #15). Seeded from `MOCK_CSV_FORMATS` and deliberately NOT
@@ -20,7 +21,7 @@ export const useCsvFormatStore = create<CsvFormatState>()((set, get) => ({
   addFormat: (format) => {
     const created: CsvFormat = {
       ...format,
-      id: crypto.randomUUID(),
+      id: randomId(),
     };
     set({
       formats: [...get().formats, created],

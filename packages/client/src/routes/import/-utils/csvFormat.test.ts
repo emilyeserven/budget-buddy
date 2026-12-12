@@ -1,22 +1,19 @@
 // @vitest-environment node
-import type { Account, Entity } from "@app/types";
-
 import { describe, expect, it } from "vitest";
 
-import { buildColumnMap, defaultFormatName, FALLBACK_FORMAT_NAME, formatSourceName } from "./csvFormat";
+import { buildColumnMap, columnMapProblem, defaultFormatName, FALLBACK_FORMAT_NAME, formatSourceName } from "./csvFormat";
 
-const entities: Entity[] = [{
+import { makeAccount, makeEntity } from "@/test-utils/factories";
+
+const entities = [makeEntity({
   id: "bank",
   name: "Bank",
-  type: "commercial",
-}];
-const accounts: Account[] = [{
+})];
+const accounts = [makeAccount({
   id: "acct",
   name: "Checking",
   institution: "bank",
-  type: "checking",
-  owner: "me",
-}];
+})];
 
 describe("formatSourceName", () => {
   it("prefers the account over the institution", () => {
@@ -46,6 +43,23 @@ describe("defaultFormatName", () => {
       institution: "bank",
     }, entities, accounts)).toBe("Bank");
     expect(defaultFormatName("", {}, entities, accounts)).toBe(FALLBACK_FORMAT_NAME);
+  });
+});
+
+describe("columnMapProblem", () => {
+  it("accepts a date (or datetime) plus a total", () => {
+    expect(columnMapProblem(["date", "skip", "total"])).toBeUndefined();
+    expect(columnMapProblem(["datetime", "total", "name"])).toBeUndefined();
+  });
+
+  it("requires a date and a total", () => {
+    expect(columnMapProblem(["total", "description"])).toBe("Map a date or datetime column");
+    expect(columnMapProblem(["date", "description"])).toBe("Map a total column");
+  });
+
+  it("rejects a field mapped twice, and datetime mixed with date/time", () => {
+    expect(columnMapProblem(["date", "date", "total"])).toBe("\"date\" is mapped to more than one column");
+    expect(columnMapProblem(["datetime", "time", "total"])).toBe("Map either datetime or date/time, not both");
   });
 });
 

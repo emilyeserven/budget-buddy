@@ -24,7 +24,7 @@ function toRow(transaction: Transaction): TransactionRow {
 export const transactionsApi = {
   list: async (): Promise<TransactionRow[]> => MOCK_TRANSACTIONS.map(toRow),
   previewCsv: async (_file: File): Promise<CsvPreview> => MOCK_CSV_PREVIEW,
-  ingestCsv: async (_file: File): Promise<CsvIngestResult> => ({
+  ingestCsv: async (_file: File, _csvFormatId: string): Promise<CsvIngestResult> => ({
     imported: MOCK_CSV_PREVIEW.rows.length,
   }),
 };

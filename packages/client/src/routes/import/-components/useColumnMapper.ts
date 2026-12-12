@@ -3,7 +3,7 @@ import type { CsvFormat } from "@app/types";
 
 import { useState } from "react";
 
-import { buildColumnMap, defaultFormatName, SKIP_COLUMN } from "../-utils/csvFormat";
+import { buildColumnMap, columnMapProblem, defaultFormatName, SKIP_COLUMN } from "../-utils/csvFormat";
 
 import { MOCK_ACCOUNTS, MOCK_ENTITIES } from "@/lib/mockData";
 import { notifySuccess } from "@/lib/notifications";
@@ -26,6 +26,7 @@ export function useColumnMapper(columnCount: number, onSaved: (format: CsvFormat
   };
   const placeholderName = defaultFormatName("", source, MOCK_ENTITIES, MOCK_ACCOUNTS);
   const columnMap = buildColumnMap(selections);
+  const problem = columnMapProblem(selections);
 
   const setSelection = (columnIndex: number, selection: ColumnSelection) =>
     setSelections(current => current.map((value, index) => (index === columnIndex ? selection : value)));
@@ -50,7 +51,8 @@ export function useColumnMapper(columnCount: number, onSaved: (format: CsvFormat
     account,
     setAccount,
     placeholderName,
-    canSave: columnMap.length > 0,
+    problem,
+    canSave: !problem,
     save,
   };
 }
