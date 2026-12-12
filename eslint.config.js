@@ -68,8 +68,8 @@ export default [
     },
   },
   {
-    // Node config files read `process.env` and use side-effect imports (e.g. dotenv).
-    files: ["**/*.config.ts", "**/drizzle.config.ts"],
+    // Node config files read `process.env` and use side-effect imports.
+    files: ["**/*.config.ts"],
     languageOptions: {
       globals: {
         ...globals.node,

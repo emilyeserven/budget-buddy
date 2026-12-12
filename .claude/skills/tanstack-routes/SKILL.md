@@ -28,48 +28,47 @@ pnpm --filter=@app/client routeTree
 Commit the regenerated file with the route change. CI typechecks against it, so a stale tree fails
 `pnpm typecheck` (`<Link to>` and `createFileRoute("…")` paths are type-checked against it).
 
-## Current tree (the reference)
+## Current tree
 
 ```
 routes/
   __root.tsx                  root route (RouterContext with queryClient) → RootLayout
   -rootLayout.tsx             ignored by the generator: the root's layout component
   index.tsx                   "/"
-  items/
-    index.tsx                 "/items/" (reached with <Link to="/items">)
-    -components/
-      ItemsManager.tsx        used only by the /items route…
-      ItemsManager.test.tsx   …so it, its test, and its story live beside that route
-      ItemsManager.stories.tsx
 ```
+
+That's the whole tree while the app is prototyped on client-side dummy data (the example `/items`
+route and its colocated `-components/ItemsManager*` files were removed with the DB layer; see
+`git show origin/main:packages/client/src/routes/items/index.tsx`). The examples below use a
+placeholder `widgets` route.
 
 ## File naming
 
 | Name | Meaning | Example → URL |
 |---|---|---|
 | `__root.tsx` | The root route. Exactly one. | `routes/__root.tsx` |
-| `index.tsx` | The index of its folder (the page at the folder's own URL). | `items/index.tsx` → `/items` |
+| `index.tsx` | The index of its folder (the page at the folder's own URL). | `widgets/index.tsx` → `/widgets` |
 | `foo.tsx` / `foo/index.tsx` | A static segment. | `about.tsx` → `/about` |
-| `a.b.tsx` (flat dots) | Nesting without folders: each `.` is a `/`. | `items.$itemSlug.tsx` → `/items/:itemSlug` |
-| `$param` | A dynamic segment, read with `Route.useParams()`. | `items/$itemSlug.tsx` → `/items/:itemSlug` |
-| `route.tsx` | The **layout** route for a folder: it renders `<Outlet />` and wraps every file in that folder. | `items/route.tsx` wraps `items/index.tsx` and `items/$itemSlug.tsx` |
-| `_name` (prefix) | **Pathless layout**: wraps its children but adds no URL segment. | `items/_hub.tsx` + `items/_hub.gallery.tsx` → `/items/gallery` |
-| `name_` (suffix) | **Un-nest**: the URL keeps the segment but the route doesn't render inside that segment's layout. | `items_.$itemSlug.edit.tsx` → `/items/:itemSlug/edit`, not wrapped by `items/route.tsx` |
+| `a.b.tsx` (flat dots) | Nesting without folders: each `.` is a `/`. | `widgets.$widgetId.tsx` → `/widgets/:widgetId` |
+| `$param` | A dynamic segment, read with `Route.useParams()`. | `widgets/$widgetId.tsx` → `/widgets/:widgetId` |
+| `route.tsx` | The **layout** route for a folder: it renders `<Outlet />` and wraps every file in that folder. | `widgets/route.tsx` wraps `widgets/index.tsx` and `widgets/$widgetId.tsx` |
+| `_name` (prefix) | **Pathless layout**: wraps its children but adds no URL segment. | `widgets/_hub.tsx` + `widgets/_hub.gallery.tsx` → `/widgets/gallery` |
+| `name_` (suffix) | **Un-nest**: the URL keeps the segment but the route doesn't render inside that segment's layout. | `widgets_.$widgetId.edit.tsx` → `/widgets/:widgetId/edit`, not wrapped by `widgets/route.tsx` |
 | `(group)` folder | Organizes files only; no URL segment and no layout. | `(admin)/settings/index.tsx` → `/settings` |
 | `$.tsx` | Splat / catch-all; the rest of the path is in `params._splat`. | `files/$.tsx` → `/files/*` |
 | `-name` (prefix) | **Ignored by the generator.** Not a route; use it for colocated code. | `-rootLayout.tsx`, `-components/` |
 
 The id you pass to `createFileRoute` must match the file's generated id. Write the file with an empty
 `createFileRoute()` and run `routeTree`, or copy the id from `routeTree.gen.ts`. Index ids end in `/`
-(`createFileRoute("/items/")`), and `(group)` / `_` ids keep those tokens (`"/(admin)/settings/"`,
-`"/items_/$itemSlug/edit"`). `<Link to>` takes the clean URL (`"/items"`, `"/settings"`).
+(`createFileRoute("/widgets/")`), and `(group)` / `_` ids keep those tokens (`"/(admin)/settings/"`,
+`"/widgets_/$widgetId/edit"`). `<Link to>` takes the clean URL (`"/widgets"`, `"/settings"`).
 
 **Folders vs flat dots.** Both styles produce the same tree; pick per subtree and stay consistent.
 **Use folders whenever the route has colocated code** (a `-components` folder needs a folder to sit
 in), so most feature routes end up as folders. Flat dots are fine for leaf routes that have none.
 
 **Anything that isn't a route must be `-`-prefixed**, or live in a `-` folder. That includes tests and
-stories that sit near routes. A stray `routes/items/foo.test.tsx` triggers a "does not export a Route"
+stories that sit near routes. A stray `routes/widgets/foo.test.tsx` triggers a "does not export a Route"
 warning on every generate. Put it in `-components/` instead.
 
 ## Writing a route file
@@ -78,23 +77,24 @@ Keep the route file thin: it declares the route and wires the page component. Lo
 `-components` (or `src/components`).
 
 ```tsx
-// routes/items/$itemSlug.tsx
+// routes/widgets/$widgetId.tsx
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ItemDetail } from "./-components/ItemDetail";
+import { WidgetDetail } from "./-components/WidgetDetail";
 
-export const Route = createFileRoute("/items/$itemSlug")({
-  component: ItemDetailPage,
+export const Route = createFileRoute("/widgets/$widgetId")({
+  component: WidgetDetailPage,
 });
 
-function ItemDetailPage() {
-  const { itemSlug } = Route.useParams();
-  return <ItemDetail slug={itemSlug} />;
+function WidgetDetailPage() {
+  const { widgetId } = Route.useParams();
+  return <WidgetDetail id={widgetId} />;
 }
 ```
 
-- **Data**: fetch with the TanStack Query hooks in `src/hooks/` (see **`client-data-hooks`**), not
-  route `loader`s. The router context carries `queryClient` (`__root.tsx`) if a loader is ever
+- **Data**: while the DB is paused, pages render client-side dummy data. Once an API exists again,
+  fetch with the TanStack Query hooks in `src/hooks/` (see **`client-data-hooks`**), not route
+  `loader`s. The router context carries `queryClient` (`__root.tsx`) if a loader is ever
   needed to prefetch.
 - **Typed search params**: declare `validateSearch` so `Route.useSearch()` is typed and junk input
   falls back to a default. Use a zod schema or a small hand-written validator:
@@ -103,16 +103,16 @@ function ItemDetailPage() {
   const TABS = ["details", "history"] as const;
   type Tab = typeof TABS[number];
 
-  export const Route = createFileRoute("/items/$itemSlug")({
+  export const Route = createFileRoute("/widgets/$widgetId")({
     validateSearch: (search: Record<string, unknown>): { tab: Tab } => ({
       tab: TABS.includes(search.tab as Tab) ? search.tab as Tab : "details",
     }),
-    component: ItemDetailPage,
+    component: WidgetDetailPage,
   });
   ```
 
   Prefer a `?tab=` search param over one route file per tab.
-- **Redirects**: `beforeLoad: () => { throw redirect({ to: "/items" }); }`. Use it for an index that
+- **Redirects**: `beforeLoad: () => { throw redirect({ to: "/widgets" }); }`. Use it for an index that
   should forward to a default child, and for old URLs kept alive after a rename.
 - **Layouts** (`route.tsx` / `_pathless`) render `<Outlet />` where the child goes. Put shared chrome
   here (a header, a tab strip), not repeated in every child.
@@ -127,9 +127,9 @@ Code that only routes use lives **next to the route that uses it**, in `-` folde
 ignores:
 
 ```
-routes/items/
+routes/widgets/
   index.tsx
-  $itemSlug.tsx
+  $widgetId.tsx
   -components/   React components (with their .test.tsx / .stories.tsx beside them)
   -utils/        pure helpers (with their .test.ts beside them)
   -constants/    constants, option lists, as-const tuples
@@ -141,23 +141,23 @@ Placement rules, applied the same way to components, utils, and constants:
    Don't put single-route code in `src/components/` or `src/lib/`.
 2. **Used by a parent route and others under it → promote it to the highest `-` folder that covers
    every user.** That's the folder of the nearest route that is an ancestor of all of them. Example:
-   used by `items/index.tsx` and `items/$itemSlug.tsx` → `items/-components/`. Used by
-   `items/$itemSlug/index.tsx` and `items/$itemSlug/edit.tsx` → `items/$itemSlug/-components/`.
-   Promote **only as high as needed**: if two siblings under `items/` share it, it goes in
-   `items/-components/`, not the root's.
+   used by `widgets/index.tsx` and `widgets/$widgetId.tsx` → `widgets/-components/`. Used by
+   `widgets/$widgetId/index.tsx` and `widgets/$widgetId/edit.tsx` → `widgets/$widgetId/-components/`.
+   Promote **only as high as needed**: if two siblings under `widgets/` share it, it goes in
+   `widgets/-components/`, not the root's.
 3. **Used across `-` folders that don't share the same direct parent route → move it to the shared
    app folders**: components → `src/components/`, utils and constants → `src/lib/`. Don't reach
-   across branches (`routes/settings/-components/` importing from `routes/items/-components/`), and
+   across branches (`routes/settings/-components/` importing from `routes/widgets/-components/`), and
    don't park cross-branch code in the root `routes/-components/`.
 4. **Moving goes both ways.** When the last user outside a folder goes away, move the code back down
    to the route that still uses it.
 5. **Move the whole unit**: the component plus its `.test.tsx` and `.stories.tsx`, or the helper plus
-   its `.test.ts`. Use `@/…` imports for app-wide code (`@/hooks/useItems`, `@/test-utils/factories`)
+   its `.test.ts`. Use `@/…` imports for app-wide code (`@/lib/notifications`, `@/test-utils/router`)
    and relative `./` imports within a `-` folder, so the move only touches the files that actually
    import it.
 
 Shared building blocks (`src/components/ui/` primitives, `AppSidebar`, `ThemeToggle`, app-wide hooks
-in `src/hooks/`, stores, `src/lib/api/`) are not route-scoped and stay where they are.
+in `src/hooks/`, stores, `src/lib/`) are not route-scoped and stay where they are.
 
 Tooling already handles `-` folders: Vitest and Storybook glob the whole of `src/`, and fallow reaches
 route files through `routeTree.gen.ts` (via `main.tsx`), so an unused file in a `-components` folder is
@@ -174,5 +174,5 @@ every colocated file as an entry point and hide dead code.
 4. Add a `NAV_ITEMS` entry if it's top-level.
 5. `pnpm typecheck && pnpm lint && pnpm --filter=@app/client test`.
 
-For a whole new entity (API + hooks + page), start from **`add-entity`**, which calls into this skill
-for its route step.
+For a whole new entity (API + hooks + page), start from **`add-entity`** (paused until a DB schema is
+chosen), which calls into this skill for its route step.

@@ -8,8 +8,7 @@ description: >-
   AppError subclass", "what status code for a duplicate/built-in/not-found", "the toast shows the
   wrong text for X", "should this route hand-roll reply.code", or when
   a route needs to surface an external-fetch failure. Mirrors the `NotFoundError` (404) /
-  `DuplicateNameError` (409) / `ValidationError` (400) / `StorageUnconfiguredError` (503) subclasses in
-  `utils/errors.ts`. Also covers maintaining the contract — "normalize a route that hand-rolls an error
+  `DuplicateNameError` (409) / `ValidationError` (400) subclasses in `utils/errors.ts`. Also covers maintaining the contract — "normalize a route that hand-rolls an error
   body", "add params to an error".
 ---
 
@@ -32,19 +31,20 @@ union* returned by a helper (below), and even then it must use the envelope shap
   middleware-local), and the generic subclasses:
   `NotFoundError(entity)` (404, `notFound`, params `{ entity }`),
   `DuplicateNameError(entity, name)` (409, `duplicateName`, params `{ entity, name }`),
-  `ValidationError(message, params?)` (400, `validation`),
-  `StorageUnconfiguredError` (503, `storageUnconfigured`),
-  `NoFileUploadedError` (400, `noFileUploaded`).
+  `ValidationError(message, params?)` (400, `validation`).
 - **`packages/middleware/src/utils/errorHandler.ts`** — three branches: an `AppError` → `errorBody`;
   a Fastify schema-validation error → `{ code: "schemaValidation", statusCode: 400 }`; anything else →
   `{ code: "internal" }` for 5xx (logged) or `{ code: "error" }` otherwise. Tested by
   `packages/middleware/src/tests/errorHandler.test.ts`.
 - **`packages/types/src/errors.ts`** — `ApiErrorBody`, the shared wire shape of the envelope.
-- **Client** — `request()` in `packages/client/src/lib/api/client.ts` parses a failed response's JSON
-  into an `ApiError` (`packages/client/src/lib/apiError.ts`) carrying `code`/`params`.
-  `describeError(err, fallback?)` resolves display text: the server's `message` → else a plain
-  Error's message → else the fallback. Mutations toast with
-  `notifyError(describeError(err))` (see `hooks/useItems.ts`).
+- **Client** — `packages/client/src/lib/apiError.ts`: `ApiError` carries the envelope's
+  `code`/`params`/`detail`, and `describeError(err, fallback?)` resolves display text: the server's
+  `message` → else a plain Error's message → else the fallback. Mutations toast with
+  `notifyError(describeError(err))`. There is currently **no fetch wrapper**: the `lib/api/` folder
+  (`client.ts`'s `request()`, which parsed a failed response's JSON into an `ApiError`) was removed
+  with the DB layer while the app is prototyped on client-side dummy data. When API calls return,
+  restore it (`git show origin/main:packages/client/src/lib/api/client.ts`) so failures still reach
+  the client as `ApiError`s.
 
 ## Status conventions
 
@@ -52,12 +52,10 @@ union* returned by a helper (below), and even then it must use the envelope shap
 |---|---|---|
 | 400 | Domain/business-rule validation, invalid input | `validation` (`ValidationError`) |
 | 400 | Request failed the route's JSON schema (automatic) | `schemaValidation` (from `errorHandler`) |
-| 400 | Multipart upload with no file part | `noFileUploaded` (`NoFileUploadedError`) |
 | 403 | A built-in/seeded record can't be renamed or deleted | `builtInImmutable` (no subclass yet — see below) |
 | 404 | Looked-up entity doesn't exist | `notFound` (`NotFoundError`) |
-| 409 | Uniqueness collision (name/slug) | `duplicateName` (`DuplicateNameError`) |
+| 409 | Uniqueness collision (e.g. a name) | `duplicateName` (`DuplicateNameError`) |
 | 409 | Concurrency / state conflict | `conflict` (bare `AppError`) |
-| 503 | Optional dependency (object storage) not configured | `storageUnconfigured` (`StorageUnconfiguredError`) |
 | 502 | External provider unreachable (**discriminated-result route only**) | see below |
 
 ## The decision boundary — throw vs `reply.code()`
@@ -77,7 +75,7 @@ Ask **"where does the failure come from?"**
 
   ```ts
   const result = await fetchRemoteThing(id);           // returns "not_found" | { kind, detail } | Thing
-  if (result === "not_found") throw new NotFoundError("Item");
+  if (result === "not_found") throw new NotFoundError("Widget");
   if ("kind" in result) {
     return reply.code(502).send({
       message: "Could not reach the provider",
@@ -95,7 +93,8 @@ line — see "Server owns the phrasing" below.
 ## Recipe — add / surface an error
 
 1. **Reuse an existing subclass** when the meaning fits — `throw new NotFoundError("Widget")`,
-   `throw new DuplicateNameError("widget", name)` (as `services/items.ts` does in `assertNameFree`).
+   `throw new DuplicateNameError("widget", name)` (the removed `services/items.ts` did this in its
+   `assertNameFree` select-then-throw check).
    `entity` is a label interpolated into the message and echoed in `params`. Nothing else to do.
 2. **New subclass** — when the same failure is thrown from several places. Generic, reusable ones go
    in `utils/errors.ts`; a domain-specific one can sit at the top of the service that throws it:

@@ -8,7 +8,8 @@ description: >-
   was saved", "record toasts / show a notifications history", or "use the standard toast helper".
   Covers `notifySuccess`/`notifyError` (`lib/notifications.ts`), `notifyFieldSaved`/
   `notifyFieldSaveError` (`lib/autoSave.ts`), `describeError`, the wording standards, and testing
-  through `test-utils/toastSpies.ts`. Reference: `ItemsManager`'s on-blur description save.
+  through `test-utils/toastSpies.ts`. References: `lib/autoSave.ts` / `lib/notifications.ts` and
+  their tests (the old `ItemsManager` call-site reference was removed with the DB layer).
 ---
 
 # Standardized toast / notification wiring
@@ -37,7 +38,7 @@ Facts worth knowing:
 
 ## Wording standards
 
-- **Name the thing.** `Created "<name>"`, `Deleted item`, `Updated Description` — never a bare
+- **Name the thing.** `Created "<name>"`, `Deleted widget`, `Updated Description` — never a bare
   "Saved". The log entry must make sense on its own, hours later.
 - **Errors carry the real reason.** Pass the caught error through `describeError(err)`
   (`lib/apiError.ts`), which returns the server's `message` (the middleware writes it for humans) or a
@@ -49,43 +50,47 @@ Facts worth knowing:
 
 ## Wire a mutation's toasts
 
-**Prefer toasting inside the mutation hook**, so a bare `.mutate()` can never be silent. Reference:
-`packages/client/src/hooks/useItems.ts`:
+**Prefer toasting inside the mutation hook**, so a bare `.mutate()` can never be silent. There is
+no data hook right now (the reference, `hooks/useItems.ts`, was removed with the DB layer while the
+app is prototyped on client-side dummy data — `git show origin/main:packages/client/src/hooks/useItems.ts`).
+The shape, with placeholder names:
 
 ```ts
-export function useCreateItem() {
-  const invalidate = useItemsInvalidation();
+export function useCreateWidget() {
+  const invalidate = useWidgetsInvalidation();
   return useMutation({
-    mutationFn: (input: CreateItemInput) => itemsApi.create(input),
-    onSuccess: (item) => {
+    mutationFn: (input: CreateWidgetInput) => widgetsApi.create(input),
+    onSuccess: (widget) => {
       void invalidate();
-      notifySuccess(`Created "${item.name}"`);
+      notifySuccess(`Created "${widget.name}"`);
     },
     onError: err => notifyError(describeError(err)),
   });
 }
 ```
 
-The exception is a **generic update** hook (`useUpdateItem`) that several fields share: it stays
+The exception is a **generic update** hook (`useUpdateWidget`) that several fields share: it stays
 toast-free and each call site passes field-named callbacks (next section), because only the call
 site knows which field changed. See the `client-data-hooks` skill for the hook conventions.
 
 ## Per-field auto-save (the edit-surface convention)
 
 Edit surfaces have **no Save button**. Each field persists on its own trigger and fires a toast that
-**names the field**. Reference: `ItemRow` in `packages/client/src/routes/items/-components/ItemsManager.tsx`:
+**names the field**. (The former reference, `ItemRow` in `routes/items/-components/ItemsManager.tsx`,
+was removed with the DB layer; the same convention applies to edits of client-side dummy data —
+call `notifyFieldSaved` when the local write lands.) Shape:
 
 ```tsx
 const saveDescription = (value: string) => {
   const description = value.trim() || null;
-  if (description === item.description) return; // no-op skip
-  update.mutate({ id: item.id, input: { description } }, {
+  if (description === widget.description) return; // no-op skip
+  update.mutate({ id: widget.id, input: { description } }, {
     onSuccess: () => notifyFieldSaved("Description"),
     onError: err => notifyFieldSaveError("Description", describeError(err)),
   });
 };
 
-<Textarea defaultValue={item.description ?? ""} onBlur={e => saveDescription(e.target.value)} />
+<Textarea defaultValue={widget.description ?? ""} onBlur={e => saveDescription(e.target.value)} />
 ```
 
 Rules (decide once, apply everywhere):
@@ -106,7 +111,7 @@ Rules (decide once, apply everywhere):
 - When several fields repeat this shape, collapse it into one parametrized `saveField(key, value,
   label)` helper or hook rather than N copies (see the `decompose-over-cap` skill).
 
-**Exceptions that keep an explicit submit:** create flows (the `CreateItemForm` in `ItemsManager`,
+**Exceptions that keep an explicit submit:** create flows (create forms,
 create pages, inline-create dialogs) and any multi-part change that can't be expressed as one field.
 **Device-local view prefs** in `stores/uiStore.ts` (theme, collapsed panels, sizes) apply instantly
 with **no toast** — nothing persisted server-side. A setting that must sync across devices belongs

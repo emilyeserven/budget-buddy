@@ -1,6 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-
-import { Button } from "@/components/ui/button";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -11,11 +9,9 @@ function HomePage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl font-semibold">Welcome</h1>
       <p className="text-muted-foreground">
-        This is the starter app. Replace this page and the example Items feature with your own.
+        Budget Buddy is being prototyped against client-side dummy data before the database schema is
+        settled.
       </p>
-      <Button asChild>
-        <Link to="/items">Open Items</Link>
-      </Button>
     </div>
   );
 }

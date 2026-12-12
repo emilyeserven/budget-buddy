@@ -1,5 +1,7 @@
+import type { ApiErrorBody } from "@app/types";
+
 /** Interpolation values the server echoes back alongside an error code. */
-export type ErrorParams = Record<string, string | number>;
+export type ErrorParams = NonNullable<ApiErrorBody["params"]>;
 
 /**
  * An Error subclass that carries the API error envelope's `code` (and `params`) from a 4xx/5xx
