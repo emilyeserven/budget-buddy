@@ -25,15 +25,3 @@ export interface Account {
   createdAt: string;
   updatedAt: string;
 }
-
-/** `POST /api/accounts` body. */
-export interface CreateAccountInput {
-  name: string;
-  type: AccountType;
-  institutionId: string;
-  ownerId: string;
-  invertAmounts?: boolean;
-}
-
-/** `PATCH /api/accounts/:id` body. */
-export type UpdateAccountInput = Partial<CreateAccountInput>;

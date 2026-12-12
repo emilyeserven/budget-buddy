@@ -32,20 +32,3 @@ export interface Transaction {
   createdAt: string;
   updatedAt: string;
 }
-
-/** `POST /api/transactions` body. */
-export interface CreateTransactionInput {
-  name: string;
-  date: string;
-  time?: string | null;
-  total: number;
-  description?: string | null;
-  accountId: string;
-  payeeId: string;
-  splitterId?: string | null;
-  splitType?: SplitType | null;
-  splitValue?: number | null;
-}
-
-/** `PATCH /api/transactions/:id` body. */
-export type UpdateTransactionInput = Partial<CreateTransactionInput>;

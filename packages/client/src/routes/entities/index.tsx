@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { EntitiesManager } from "./-components/EntitiesManager";
+import { EntitiesTable } from "./-components/EntitiesTable";
 
 export const Route = createFileRoute("/entities/")({
-  component: EntitiesManager,
+  component: EntitiesTable,
 });

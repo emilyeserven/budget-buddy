@@ -1,22 +1,10 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from "vitest";
-
-import { EntityType } from "@app/types";
+import { describe, expect, it } from "vitest";
 
 import { accountsApi } from "./accounts";
-import { entitiesApi } from "./entities";
 import { transactionsApi } from "./transactions";
 
-import { ApiError } from "@/lib/apiError";
-import { resetDummyDb } from "@/lib/dummy/db";
 import { ACCT, ENT } from "@/lib/dummy/seedEntities";
-
-beforeEach(resetDummyDb);
-
-async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
-  const err = await promise.catch((e: unknown) => e);
-  return err instanceof ApiError ? err.code : undefined;
-}
 
 describe("seed data", () => {
   it("lands payroll only on Fridays", async () => {
@@ -34,6 +22,14 @@ describe("seed data", () => {
 });
 
 describe("dummy API reads", () => {
+  it("resolves every seeded reference", async () => {
+    const accounts = await accountsApi.list();
+    const transactions = await transactionsApi.list();
+    expect(accounts.every(a => a.institutionName && a.ownerName)).toBe(true);
+    expect(transactions.every(t => t.accountName && t.payeeName)).toBe(true);
+    expect(transactions.filter(t => t.splitterId).every(t => t.splitterName)).toBe(true);
+  });
+
   it("joins names into transactions and sorts newest first", async () => {
     const [first, second] = await transactionsApi.list();
     expect(first.date >= second.date).toBe(true);
@@ -47,45 +43,5 @@ describe("dummy API reads", () => {
     const sum = transactions.reduce((total, t) => total + t.total, 0);
     expect(savings?.transactionCount).toBe(transactions.length);
     expect(savings?.balance).toBeCloseTo(sum, 2);
-  });
-});
-
-describe("dummy API writes", () => {
-  it("rejects a duplicate entity name, case-insensitively", async () => {
-    expect(await codeOf(entitiesApi.create({
-      name: "corner grocer",
-      type: EntityType.Commercial,
-    }))).toBe("duplicateName");
-  });
-
-  it("refuses to delete an entity still used by transactions", async () => {
-    expect(await codeOf(entitiesApi.remove(ENT.dailyGrind))).toBe("conflict");
-  });
-
-  it("shows a renamed payee on its transactions", async () => {
-    await entitiesApi.update(ENT.dailyGrind, {
-      name: "Grind House",
-    });
-    const coffee = (await transactionsApi.list()).filter(t => t.payeeId === ENT.dailyGrind);
-    expect(coffee.length).toBeGreaterThan(0);
-    expect(coffee.every(t => t.payeeName === "Grind House")).toBe(true);
-  });
-
-  it("adds a created transaction to its account's balance", async () => {
-    const before = (await accountsApi.list()).find(a => a.id === ACCT.joint);
-    await transactionsApi.create({
-      name: "Hardware store",
-      date: "2026-11-14",
-      total: -40,
-      accountId: ACCT.joint,
-      payeeId: ENT.cornerGrocer,
-    });
-    const after = (await accountsApi.list()).find(a => a.id === ACCT.joint);
-    expect(after?.transactionCount).toBe((before?.transactionCount ?? 0) + 1);
-    expect(after?.balance).toBeCloseTo((before?.balance ?? 0) - 40, 2);
-  });
-
-  it("returns notFound for an unknown id", async () => {
-    expect(await codeOf(transactionsApi.remove("txn-missing"))).toBe("notFound");
   });
 });

@@ -17,13 +17,12 @@ read from git history — `git show origin/main:<path>` — and the `add-entity`
 
 **Where the dummy data lives.** Shapes are declared in `@app/types` (`entities.ts`, `accounts.ts`,
 `transactions.ts`) as the future API contract. `packages/client/src/lib/dummy/` is a stand-in
-server: `db.ts` holds normalized rows in memory (reset on reload; `resetDummyDb` is registered in
-`test-utils/resetStores.ts`), seeded deterministically by `seedEntities.ts` / `seedTransactions.ts`
-(synthetic data modeled on real bank-export formats — never copy rows from `sampledata/`, which is
-gitignored). `lib/api/<entity>.ts` exposes `list/create/update/remove` with simulated latency, joins
-names and computes totals on read, and throws `ApiError`s (`notFound`, `duplicateName`, `conflict`)
-like the real API will. Hooks (`hooks/use<Entity>.ts`, keys in `hooks/queryKeys.ts`) call only
-`lib/api/*`, so swapping those modules for real `fetch` calls later leaves hooks and pages unchanged.
+server: `db.ts` holds normalized, read-only rows in memory, seeded deterministically by
+`seedEntities.ts` / `seedTransactions.ts` (synthetic data modeled on real bank-export formats — never
+copy rows from `sampledata/`, which is gitignored). `lib/api/<entity>.ts` exposes `list()` with
+simulated latency and joins names / computes totals on read, as the real API will. Hooks
+(`hooks/use<Entity>.ts`) call only `lib/api/*`, so swapping those modules for real `fetch` calls later
+leaves hooks and pages unchanged. Editing (create/update/delete) is deliberately not built yet.
 
 ## Tech stack
 

@@ -1,4 +1,3 @@
-import { resetDummyDb } from "@/lib/dummy/db";
 import { setCurrentNotificationPage } from "@/lib/notificationPage";
 import { __resetPwaForTests } from "@/lib/pwa";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -30,9 +29,6 @@ registerReset(() => setCurrentNotificationPage({
   pathname: "/",
   label: "",
 }));
-
-// `lib/dummy/db`'s in-memory finance data — restore the seed so mutations don't leak between files.
-registerReset(resetDummyDb);
 
 // `lib/pwa`'s captured registration / updater / initialized flag.
 registerReset(__resetPwaForTests);

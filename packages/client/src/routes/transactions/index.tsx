@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { TransactionsManager } from "./-components/TransactionsManager";
+import { TransactionsTable } from "./-components/TransactionsTable";
 
 export const Route = createFileRoute("/transactions/")({
-  component: TransactionsManager,
+  component: TransactionsTable,
 });

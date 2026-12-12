@@ -20,12 +20,3 @@ export interface Entity {
   createdAt: string;
   updatedAt: string;
 }
-
-/** `POST /api/entities` body. */
-export interface CreateEntityInput {
-  name: string;
-  type: EntityType;
-}
-
-/** `PATCH /api/entities/:id` body. */
-export type UpdateEntityInput = Partial<CreateEntityInput>;
