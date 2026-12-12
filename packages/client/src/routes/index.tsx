@@ -14,7 +14,7 @@ function HomePage() {
         This is the starter app. Replace this page and the example Items feature with your own.
       </p>
       <Button asChild>
-        <Link to="/items">Open Items</Link>
+        <Link to="/import">Import a CSV</Link>
       </Button>
     </div>
   );

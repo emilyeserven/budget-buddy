@@ -88,7 +88,7 @@ The endpoint string is the route path after `/api/`.
 
 ### 7. Client hook — `packages/client/src/hooks/useWidgets.ts`
 
-Copy `hooks/useItems.ts`: exported `WIDGETS_QUERY_KEY`, `useWidgets()`, one `useWidgetsInvalidation()`
+Copy `hooks/useItems.ts`: add `WIDGETS_QUERY_KEY` to `constants/queryKeys.ts`, then `useWidgets()`, one `useWidgetsInvalidation()`
 helper, and `useCreate/Update/DeleteWidget` with toasts. **Decide the invalidation graph** — if any
 other entity's response embeds widget data, its key must be invalidated too. See
 **`client-data-hooks`**.

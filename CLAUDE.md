@@ -32,8 +32,8 @@ targets include low-power hosts such as a **Raspberry Pi 4/5 (64-bit)** — keep
   `migrate.ts`), `routes/`, `services/`, `utils/`, `tests/`, `app.ts`, `index.ts`.
 - **client** (`@app/client`) — React frontend. `src/`: `routes/` (file-based, with route-only code
   colocated in `-components`/`-utils`/`-constants` folders — see **Routing & colocation**),
-  `components/` (shared components; `ui/` = vendored shadcn), `hooks/`, `lib/` (`api/` per-entity
-  clients), `stores/`, `test-utils/`.
+  `components/` (shared components; `ui/` = vendored shadcn), `constants/` (`queryKeys.ts`), `hooks/`,
+  `lib/` (`api/` per-entity clients), `stores/`, `test-utils/`.
 - **gateway** (`@app/gateway`) — Fastify reverse proxy, the production entrypoint (`server.js`).
 
 Build order: types → middleware → client. The gateway has no build step.
@@ -68,7 +68,7 @@ has the full checklist):
 | Route | `packages/middleware/src/routes/items.ts` (module-level JSON-schema consts), registered in `app.ts` |
 | Server test | `packages/middleware/src/tests/items.test.ts` (in-memory fake db) |
 | Client API | `packages/client/src/lib/api/items.ts` (`createCrudApi`) |
-| Query hooks | `packages/client/src/hooks/useItems.ts` (module-level query key, toasts on mutations) |
+| Query hooks | `packages/client/src/hooks/useItems.ts` (key from `constants/queryKeys.ts`, toasts on mutations) |
 | Page | `packages/client/src/routes/items/index.tsx` + `NAV_ITEMS` in `components/AppSidebar.tsx` |
 | UI | `packages/client/src/routes/items/-components/ItemsManager.tsx` + `.test.tsx` + `.stories.tsx` |
 | Test data | `makeItem` in `test-utils/factories.ts`, MSW handlers in `test-utils/story-mocks.ts` |
@@ -130,7 +130,7 @@ has the full checklist):
   reference. Create forms keep an explicit submit. Device-local view prefs (theme, collapsed panels)
   live in `stores/uiStore.ts` and change instantly with no toast; anything that must sync across
   devices belongs in the database instead. See the **`toast-notifications`** skill.
-- **Client data hooks.** One `hooks/use<Entity>.ts` per entity: module-level query-key consts, a
+- **Client data hooks.** One `hooks/use<Entity>.ts` per entity: its query key from `constants/queryKeys.ts`, a
   list query, and mutations that invalidate their own key **plus every dependent query**. See the
   **`client-data-hooks`** skill.
 - **UI primitives:** before adding a Radix/shadcn primitive, check `packages/client/src/components/ui/`

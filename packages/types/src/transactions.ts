@@ -1,0 +1,29 @@
+/** Transactions — a single charge on an account, optionally split with one other entity. */
+
+import type { SplitType } from "./entities.js";
+
+export interface Transaction {
+  id: string;
+  name: string;
+  /** Calendar date, `YYYY-MM-DD`. */
+  date: string;
+  /** Time of day, `HH:mm:ss`. */
+  time: string;
+  total: number;
+  /** Account id that owns the transaction. */
+  account: string;
+  description?: string;
+  /** Entity id the transaction is split with. */
+  splitter?: string;
+  splitType?: SplitType;
+  splitValue?: number;
+  /** Entity id that charged the transaction. */
+  payee: string;
+}
+
+/** A transaction with its account/payee/splitter names resolved, ready to render in a table. */
+export interface TransactionRow extends Transaction {
+  accountName: string;
+  payeeName: string;
+  splitterName?: string;
+}
