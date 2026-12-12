@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { CsvPreviewTable } from "./CsvPreviewTable";
 
-import { MOCK_CSV_PREVIEW } from "@/lib/mockData/budget";
+import { MOCK_CSV_PREVIEW } from "@/lib/mockData/csvPreview";
 
 const meta = {
   title: "Components/CsvPreviewTable",

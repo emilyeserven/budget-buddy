@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { TransactionsTable } from "./TransactionsTable";
 
-import { MOCK_TRANSACTIONS } from "@/lib/mockData/budget";
+import { MOCK_TRANSACTIONS } from "@/lib/mockData/transactions";
 import { renderWithRouter } from "@/test-utils/router";
 
 describe("TransactionsTable", () => {

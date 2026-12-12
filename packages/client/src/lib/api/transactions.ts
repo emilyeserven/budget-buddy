@@ -1,10 +1,13 @@
 import type { CsvIngestResult, CsvPreview, Entity, Transaction, TransactionRow } from "@app/types";
 
-import { MOCK_ACCOUNTS, MOCK_CSV_PREVIEW, MOCK_ENTITIES, MOCK_TRANSACTIONS } from "@/lib/mockData/budget";
+import { MOCK_ACCOUNTS } from "@/lib/mockData/accounts";
+import { MOCK_CSV_PREVIEW } from "@/lib/mockData/csvPreview";
+import { MOCK_ENTITIES } from "@/lib/mockData/entities";
+import { MOCK_TRANSACTIONS } from "@/lib/mockData/transactions";
 
 /**
  * Transactions + CSV import API — MOCKED (issue #1). Every call resolves static dummy data from
- * `lib/mockData/budget.ts`; uploaded files are never read and nothing is persisted. The function
+ * `lib/mockData/`; uploaded files are never read and nothing is persisted. The function
  * signatures mirror the eventual server API so only this module changes when real endpoints land.
  */
 
