@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CsvImporter } from "./CsvImporter";
 
-import { MOCK_CSV_PREVIEW } from "@/lib/mockData";
+import { MOCK_CSV_PREVIEW, MOCK_FORMAT_PREVIEWS } from "@/lib/mockData";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { renderWithRouter } from "@/test-utils/router";
 
@@ -20,6 +20,10 @@ function upload(name: string) {
 
 const latestNotification = () => useNotificationStore.getState().notifications[0];
 
+const importButton = () => screen.getByRole("button", {
+  name: "Import",
+});
+
 describe("CsvImporter", () => {
   it("previews every column and the first rows of an uploaded CSV", async () => {
     await renderWithRouter(<CsvImporter />);
@@ -31,6 +35,7 @@ describe("CsvImporter", () => {
       })).toBeInTheDocument();
     }
     expect(screen.getAllByRole("row")).toHaveLength(MOCK_CSV_PREVIEW.rows.length + 1);
+    expect(importButton()).toBeDisabled();
   });
 
   it("rejects a non-CSV file without a preview", async () => {
@@ -40,16 +45,39 @@ describe("CsvImporter", () => {
     expect(screen.queryByText("Preview")).not.toBeInTheDocument();
   });
 
-  it("imports the CSV and records a success notification", async () => {
+  it("offers a matched format's account, then imports once it is confirmed", async () => {
     await renderWithRouter(<CsvImporter />, {
       paths: ["/transactions"],
     });
     upload("bank.csv");
-    fireEvent.click(await screen.findByRole("button", {
-      name: "Import",
+    fireEvent.click(await screen.findByRole("radio", {
+      name: "Format A",
     }));
+    for (const column of MOCK_FORMAT_PREVIEWS.a.columns) {
+      expect(screen.getByRole("columnheader", {
+        name: column,
+      })).toBeInTheDocument();
+    }
+    expect(importButton()).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", {
+      name: "Read as Everyday Checking CSV",
+    }));
+    fireEvent.click(importButton());
     await waitFor(() => {
       expect(latestNotification()?.message).toBe("Imported 5 transactions");
     });
+  });
+
+  it("shows a mapping dropdown above each column when no format matches", async () => {
+    await renderWithRouter(<CsvImporter />);
+    upload("bank.csv");
+    fireEvent.click(await screen.findByRole("radio", {
+      name: "No corresponding format",
+    }));
+    for (const column of MOCK_CSV_PREVIEW.columns) {
+      expect(screen.getByRole("combobox", {
+        name: `Map column ${column}`,
+      })).toBeInTheDocument();
+    }
   });
 });

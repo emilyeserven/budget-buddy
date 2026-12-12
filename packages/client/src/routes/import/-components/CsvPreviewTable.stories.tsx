@@ -19,3 +19,16 @@ export const Default: Story = {
     preview: MOCK_CSV_PREVIEW,
   },
 };
+
+/** With a control row above the column names, as the column mapper uses it. */
+export const WithHeaderControls: Story = {
+  args: {
+    preview: MOCK_CSV_PREVIEW,
+    renderHeaderControl: index => (
+      <span
+        className="text-xs text-muted-foreground"
+      >{`Column ${index + 1}`}
+      </span>
+    ),
+  },
+};

@@ -1,4 +1,4 @@
-import type { Item, Transaction, TransactionRow } from "@app/types";
+import type { CsvFormat, Item, Transaction, TransactionRow } from "@app/types";
 
 /**
  * Shared test factories. Construct full shared entity objects in tests, stories, and MSW mocks with
@@ -36,6 +36,20 @@ export function makeTransactionRow(overrides: Partial<TransactionRow> = {}): Tra
     ...makeTransaction(),
     accountName: "Example account",
     payeeName: "Example payee",
+    ...overrides,
+  };
+}
+
+export function makeCsvFormat(overrides: Partial<CsvFormat> = {}): CsvFormat {
+  return {
+    id: "csv-format-1",
+    name: "Example format",
+    columnMap: [
+      {
+        columnIndex: 0,
+        transactionCol: "date",
+      },
+    ],
     ...overrides,
   };
 }

@@ -1,58 +1,75 @@
-import type { ChangeEvent } from "react";
+import type { CsvFormat, CsvPreview } from "@app/types";
 
-import { useState } from "react";
-
-import { useNavigate } from "@tanstack/react-router";
-
+import { ColumnMapper } from "./ColumnMapper";
 import { CsvPreviewTable } from "./CsvPreviewTable";
+import { FormatScenarioPicker } from "./FormatScenarioPicker";
+import { MatchedFormatPanel } from "./MatchedFormatPanel";
+import { useCsvImport } from "./useCsvImport";
+import { formatSourceName } from "../-utils/csvFormat";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useIngestCsv, usePreviewCsv } from "@/hooks/useTransactions";
-import { notifyError } from "@/lib/notifications";
+import { MOCK_ACCOUNTS, MOCK_ENTITIES } from "@/lib/mockData";
 
-/** True for a `.csv` file name (case-insensitive) — the browser's `accept` filter is only a hint. */
-function isCsvFile(file: File): boolean {
-  return file.name.toLowerCase().endsWith(".csv");
+interface FormatStepProps {
+  preview: CsvPreview;
+  matchedFormat: CsvFormat | undefined;
+  confirmedFormat: CsvFormat | null;
+  onConfirm: (format: CsvFormat) => void;
+}
+
+/** A matched format offers to read the file with it; an unmatched file gets the column mapper. */
+function FormatStep({
+  preview, matchedFormat, confirmedFormat, onConfirm,
+}: FormatStepProps) {
+  if (!matchedFormat) {
+    return confirmedFormat
+      ? (
+        <>
+          <MatchedFormatPanel
+            format={confirmedFormat}
+            sourceName={formatSourceName(confirmedFormat, MOCK_ENTITIES, MOCK_ACCOUNTS)}
+            confirmed
+            onConfirm={() => undefined}
+          />
+          <CsvPreviewTable preview={preview} />
+        </>
+      )
+      : (
+        <ColumnMapper
+          preview={preview}
+          onSaved={onConfirm}
+        />
+      );
+  }
+  return (
+    <>
+      <MatchedFormatPanel
+        format={matchedFormat}
+        sourceName={formatSourceName(matchedFormat, MOCK_ENTITIES, MOCK_ACCOUNTS)}
+        confirmed={confirmedFormat?.id === matchedFormat.id}
+        onConfirm={() => onConfirm(matchedFormat)}
+      />
+      <CsvPreviewTable preview={preview} />
+    </>
+  );
 }
 
 /**
- * Upload a CSV export, preview its first rows, and import it. MOCKED for now (issue #1): the preview
- * and the imported transactions are static dummy data regardless of the file's contents.
+ * Upload a CSV export, match it to a CSV format (or map its columns into a new one), preview its
+ * first rows, and import it. MOCKED for now (issues #1, #15): format detection is a three-way
+ * picker, previews and imported transactions are static dummy data, and new formats live in memory.
  */
 export function CsvImporter() {
-  const [file, setFile] = useState<File | null>(null);
-  const preview = usePreviewCsv();
-  const ingest = useIngestCsv();
-  const navigate = useNavigate();
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selected = event.target.files?.[0] ?? null;
-    preview.reset();
-    setFile(null);
-    if (!selected) return;
-    if (!isCsvFile(selected)) {
-      notifyError(`"${selected.name}" is not a CSV file`);
-      event.target.value = "";
-      return;
-    }
-    setFile(selected);
-    preview.mutate(selected);
-  };
-
-  const handleImport = () => {
-    if (!file) return;
-    ingest.mutate(file, {
-      onSuccess: () => void navigate({
-        to: "/transactions",
-      }),
-    });
-  };
+  const csvImport = useCsvImport();
+  const {
+    file, preview,
+  } = csvImport;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <h1 className="text-2xl font-semibold">Import transactions</h1>
       <div className="space-y-2">
         <Label htmlFor="csv-upload">CSV file</Label>
@@ -60,25 +77,39 @@ export function CsvImporter() {
           id="csv-upload"
           type="file"
           accept=".csv,text/csv"
-          onChange={handleFileChange}
+          onChange={csvImport.handleFileChange}
         />
       </div>
-      {file && preview.data
+      {file && preview
         ? (
           <Card>
             <CardHeader>
               <CardTitle>Preview</CardTitle>
               <CardDescription>
-                {`First ${preview.data.rows.length} rows of ${file.name}`}
+                {`First ${preview.rows.length} rows of ${file.name}`}
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <CsvPreviewTable preview={preview.data} />
+            <CardContent className="space-y-4">
+              <FormatScenarioPicker
+                value={csvImport.scenario}
+                onChange={csvImport.handleScenarioChange}
+              />
+              {csvImport.scenario
+                ? (
+                  <FormatStep
+                    key={csvImport.scenario}
+                    preview={preview}
+                    matchedFormat={csvImport.matchedFormat}
+                    confirmedFormat={csvImport.confirmedFormat}
+                    onConfirm={csvImport.confirmFormat}
+                  />
+                )
+                : <CsvPreviewTable preview={preview} />}
             </CardContent>
             <CardFooter className="justify-end">
               <Button
-                onClick={handleImport}
-                disabled={ingest.isPending}
+                onClick={csvImport.handleImport}
+                disabled={!csvImport.canImport}
               >
                 Import
               </Button>
