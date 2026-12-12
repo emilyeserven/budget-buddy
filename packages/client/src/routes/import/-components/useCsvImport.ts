@@ -22,7 +22,7 @@ function scenarioPreview(scenario: MockFormatScenario | null, uploaded: CsvPrevi
 }
 
 /**
- * Controller for {@link CsvImporter}: the uploaded file, the mocked format-detection outcome
+ * State for the CSV import page: the uploaded file, the mocked format-detection outcome
  * (issue #15), the format the file is read with (a matched one applies automatically; otherwise the
  * one the user creates), and the import itself.
  */

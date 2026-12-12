@@ -11,7 +11,8 @@ const meta = {
   component: ColumnMapper,
   args: {
     preview: MOCK_CSV_PREVIEW,
-    onSaved: fn(),
+    selections: MOCK_CSV_PREVIEW.columns.map(() => "arbitrary" as const),
+    onSelectionChange: fn(),
   },
 } satisfies Meta<typeof ColumnMapper>;
 
@@ -19,5 +20,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** An unmatched upload: every column starts as "Skip" and Save stays disabled until one is mapped. */
+/** An unmatched upload: every column starts as "arbitrary". */
 export const Default: Story = {};
+
+/** With the date and amount columns mapped. */
+export const Mapped: Story = {
+  args: {
+    selections: ["date", "arbitrary", "total", "arbitrary", "name"],
+  },
+};

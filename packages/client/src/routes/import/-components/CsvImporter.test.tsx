@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { CsvImporter } from "./CsvImporter";
 
 import { MOCK_CSV_PREVIEW } from "@/lib/mockData";
+import { MOCK_IDS } from "@/lib/mockData/ids";
+import { useCsvFormatStore } from "@/stores/csvFormatStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { renderWithRouter } from "@/test-utils/router";
 
@@ -17,6 +19,30 @@ function upload(name: string) {
     },
   });
 }
+
+/** Open a Radix Select by its accessible name and pick an option. */
+function choose(selectName: string, optionName: string) {
+  fireEvent.keyDown(screen.getByRole("combobox", {
+    name: selectName,
+  }), {
+    key: "Enter",
+  });
+  fireEvent.click(screen.getByRole("option", {
+    name: optionName,
+  }));
+}
+
+/** Upload a CSV and pick "No corresponding format" so the column mapper shows. */
+async function openUnmatched() {
+  upload("bank.csv");
+  fireEvent.click(await screen.findByRole("radio", {
+    name: "No corresponding format",
+  }));
+}
+
+const saveButton = () => screen.getByRole("button", {
+  name: "Save format",
+});
 
 const latestNotification = () => useNotificationStore.getState().notifications[0];
 
@@ -73,14 +99,71 @@ describe("CsvImporter", () => {
 
   it("shows a mapping dropdown above each column when no format matches", async () => {
     await renderWithRouter(<CsvImporter />);
-    upload("bank.csv");
-    fireEvent.click(await screen.findByRole("radio", {
-      name: "No corresponding format",
-    }));
+    await openUnmatched();
     for (const column of MOCK_CSV_PREVIEW.columns) {
       expect(screen.getByRole("combobox", {
         name: `Map column ${column}`,
       })).toBeInTheDocument();
     }
+  });
+
+  it("can't save a new format until a date, a total, and an account are chosen", async () => {
+    await renderWithRouter(<CsvImporter />);
+    await openUnmatched();
+    expect(saveButton()).toBeDisabled();
+    choose("Map column Date", "date");
+    expect(screen.getByText("Map a total column")).toBeInTheDocument();
+    choose("Map column Amount", "total");
+    expect(saveButton()).toBeDisabled();
+    expect(screen.getByText("An account is required")).toBeInTheDocument();
+    choose("Account", "Rewards Card");
+    expect(saveButton()).toBeEnabled();
+  });
+
+  it("saves every column under the account's name and institution, then allows import", async () => {
+    await renderWithRouter(<CsvImporter />);
+    await openUnmatched();
+    choose("Map column Date", "date");
+    choose("Map column Amount", "total");
+    choose("Account", "Rewards Card");
+    expect(screen.getByRole("combobox", {
+      name: "Institution",
+    })).toHaveTextContent("Harbor Card Co.");
+    fireEvent.click(saveButton());
+
+    expect(useCsvFormatStore.getState().formats.at(-1)).toMatchObject({
+      name: "Rewards Card",
+      account: MOCK_IDS.credit,
+      institution: MOCK_IDS.card,
+      columnMap: [
+        {
+          columnIndex: 0,
+          colType: "date",
+          colLabel: "Date",
+        },
+        {
+          columnIndex: 1,
+          colType: "arbitrary",
+          colLabel: "Time",
+        },
+        {
+          columnIndex: 2,
+          colType: "total",
+          colLabel: "Amount",
+        },
+        {
+          columnIndex: 3,
+          colType: "arbitrary",
+          colLabel: "Type",
+        },
+        {
+          columnIndex: 4,
+          colType: "arbitrary",
+          colLabel: "Description",
+        },
+      ],
+    });
+    expect(latestNotification()?.message).toBe("Saved CSV format for Rewards Card");
+    expect(importButton()).toBeEnabled();
   });
 });

@@ -16,10 +16,11 @@ function sourceProblem(institution: string | undefined, account: string | undefi
 }
 
 /**
- * Controller for {@link ColumnMapper}: per-column selections, the required institution and account,
- * and saving. The format's name is derived from its account — users never name formats.
+ * State for creating a CSV format from an unmatched upload: one column type per CSV column, the
+ * required account and institution, and saving. The format is named after its account — users
+ * never name formats.
  */
-export function useColumnMapper(headers: string[], onSaved: (format: CsvFormat) => void) {
+export function useNewCsvFormat(headers: string[], onSaved: (format: CsvFormat) => void) {
   const [selections, setSelections] = useState<CsvColumnType[]>(() => headers.map(() => ARBITRARY_COLUMN));
   const [institution, setInstitution] = useState<string | undefined>();
   const [account, setAccount] = useState<string | undefined>();
