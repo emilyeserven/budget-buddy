@@ -9,11 +9,21 @@ pnpm-workspace monorepo). Deployment targets include low-power hosts such as a *
 **Current phase: prototyping on dummy data, no database.** The data model isn't settled, so there
 is deliberately **no database, ORM, or entity API** yet: Drizzle, Postgres, the starter's example
 Items entity, and the file-upload/object-storage route were removed. Build features against
-client-side dummy data (typed fixtures in the client) and iterate on their shapes; only once those
+client-side dummy data and iterate on their shapes; only once those
 shapes stabilize do we commit to a schema and bring back the server layers. The removed reference
 implementation (Items end to end, Drizzle schema + `migrate.ts`, the gateway's schema push) can be
 read from git history — `git show origin/main:<path>` — and the `add-entity`, `add-endpoint` and
 `client-data-hooks` skills describe that pattern for when it returns.
+
+**Where the dummy data lives.** Shapes are declared in `@app/types` (`entities.ts`, `accounts.ts`,
+`transactions.ts`) as the future API contract. `packages/client/src/lib/dummy/` is a stand-in
+server: `db.ts` holds normalized rows in memory (reset on reload; `resetDummyDb` is registered in
+`test-utils/resetStores.ts`), seeded deterministically by `seedEntities.ts` / `seedTransactions.ts`
+(synthetic data modeled on real bank-export formats — never copy rows from `sampledata/`, which is
+gitignored). `lib/api/<entity>.ts` exposes `list/create/update/remove` with simulated latency, joins
+names and computes totals on read, and throws `ApiError`s (`notFound`, `duplicateName`, `conflict`)
+like the real API will. Hooks (`hooks/use<Entity>.ts`, keys in `hooks/queryKeys.ts`) call only
+`lib/api/*`, so swapping those modules for real `fetch` calls later leaves hooks and pages unchanged.
 
 ## Tech stack
 
