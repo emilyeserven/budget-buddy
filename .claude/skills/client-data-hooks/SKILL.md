@@ -2,7 +2,7 @@
 name: client-data-hooks
 description: >-
   Wire a client data hook (`packages/client/src/hooks/use<Entity>.ts`) in `@app/client` — the
-  per-entity TanStack Query convention: a module-level query-key const, the `createCrudApi(endpoint)`
+  per-entity TanStack Query convention: a query-key const in `constants/queryKeys.ts`, the `createCrudApi(endpoint)`
   API factory, a `useX()` list query (plus an optional `useXBySlug()` cache lookup),
   `useCreate/Update/DeleteX` mutations with toasts, and the **invalidation graph** (each entity
   invalidates itself *plus every query that embeds its data*). Use when asked to "add/copy a data hook
@@ -60,13 +60,13 @@ export const widgetsApi = {
 
 ## 2. Query keys
 
-- **One module-scoped, exported `as const` array per entity**: `export const ITEMS_QUERY_KEY =
-  ["items"] as const;`. Reuse it for every read and invalidation — never retype the literal inline.
+- **Every key lives in `packages/client/src/constants/queryKeys.ts`** — one exported `as const` array
+  per entity: `export const ITEMS_QUERY_KEY = ["items"] as const;`. Hooks import it from there; never
+  declare a key in a hook file or retype the literal inline.
 - The key string is the **kebab-case endpoint name** (`"items"`, `"widget-types"`).
 - Nested keys **spread the base** so invalidating the base also invalidates them:
   `[...WIDGETS_QUERY_KEY, "tree"]`, `[...WIDGETS_QUERY_KEY, id, "children"]`.
-- There is no central query-key factory; a cross-entity invalidation imports the other hook file's
-  exported key const.
+- A cross-entity invalidation imports the other entity's key from `constants/queryKeys.ts` too.
 - The shared `queryClient` (`lib/queryClient.ts`) defaults to `staleTime: 30_000` and
   `refetchOnWindowFocus: false` — so after a write, **invalidation is the only thing that refreshes**
   another view promptly.

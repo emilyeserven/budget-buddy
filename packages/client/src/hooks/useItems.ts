@@ -2,12 +2,10 @@ import type { CreateItemInput, UpdateItemInput } from "@app/types";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { ITEMS_QUERY_KEY } from "@/constants/queryKeys";
 import { itemsApi } from "@/lib/api/items";
 import { describeError } from "@/lib/apiError";
 import { notifyError, notifySuccess } from "@/lib/notifications";
-
-/** Module-level query key — reuse it for every read/invalidation of the items list. */
-export const ITEMS_QUERY_KEY = ["items"] as const;
 
 export function useItems() {
   return useQuery({

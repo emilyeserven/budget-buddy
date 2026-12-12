@@ -1,11 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { TRANSACTIONS_QUERY_KEY } from "@/constants/queryKeys";
 import { transactionsApi } from "@/lib/api/transactions";
 import { describeError } from "@/lib/apiError";
 import { notifyError, notifySuccess } from "@/lib/notifications";
-
-/** Module-level query key — reuse it for every read/invalidation of the transactions list. */
-export const TRANSACTIONS_QUERY_KEY = ["transactions"] as const;
 
 export function useTransactions() {
   return useQuery({
