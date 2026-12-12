@@ -7,13 +7,13 @@
   "engines": {
     "node": ">=22"
   },
-  "description": "Self-hostable full-stack TypeScript starter (Fastify + Drizzle + React/TanStack), Raspberry Pi friendly",
+  "description": "Self-hostable personal-finance app (Fastify + React/TanStack), Raspberry Pi friendly",
   "scripts": {
     "build": "pnpm -r run clean && pnpm --filter=@app/types build && pnpm --filter=@app/middleware --filter=@app/client -r build",
     "start": "pnpm --filter=@app/gateway start",
     "test": "pnpm run -r test",
     "test:client:changed": "pnpm --filter=@app/client exec vitest run --changed origin/main",
-    "dev": "docker compose up --wait db && pnpm --filter=@app/middleware run push:dev && concurrently -n \"types,server,ui\" -c \"yellow,blue,green\" \"pnpm --filter=@app/types --stream run dev\" \"pnpm --filter=@app/middleware --stream run dev\" \"pnpm --filter=@app/client --stream run dev\"",
+    "dev": "concurrently -n \"types,server,ui\" -c \"yellow,blue,green\" \"pnpm --filter=@app/types --stream run dev\" \"pnpm --filter=@app/middleware --stream run dev\" \"pnpm --filter=@app/client --stream run dev\"",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content",
     "lint:fix": "eslint . --fix --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content",
     "verify:changed": "node scripts/verify-changed.mjs",
@@ -21,9 +21,6 @@
     "fallow:sync-skill": "rm -rf .claude/skills/fallow && cp -R node_modules/fallow/skills/fallow .claude/skills/fallow",
     "fallow:check-skill": "node scripts/check-fallow-skill.mjs",
     "typecheck": "pnpm --filter=@app/types build && pnpm -r --filter=@app/middleware --filter=@app/client run typecheck",
-    "studio": "pnpm --filter=@app/middleware run studio",
-    "push:dev": "pnpm --filter=@app/middleware run push:dev",
-    "push:prod": "pnpm --filter=@app/middleware run push:prod",
     "prepare": "husky",
     "rename": "node scripts/rename-project.mjs"
   },

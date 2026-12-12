@@ -1,3 +1,5 @@
+import type { ApiErrorBody } from "@app/types";
+
 /**
  * Shared error envelope for the API.
  *
@@ -20,8 +22,6 @@ export type ErrorCode
     | "builtInImmutable"
     | "validation"
     | "conflict"
-    | "storageUnconfigured"
-    | "noFileUploaded"
     | "schemaValidation"
     // `errorHandler`'s non-AppError fallback for a non-5xx / 5xx thrown error.
     | "error"
@@ -40,7 +40,7 @@ export class AppError extends Error {
 }
 
 /** The JSON body sent for an {@link AppError} — the uniform error envelope. */
-export function errorBody(err: AppError) {
+export function errorBody(err: AppError): ApiErrorBody {
   return {
     message: err.message,
     code: err.code,
@@ -76,19 +76,5 @@ export class DuplicateNameError extends AppError {
 export class ValidationError extends AppError {
   constructor(message: string, params?: ErrorParams) {
     super(message, "validation", 400, params);
-  }
-}
-
-/** 503 — object storage isn't configured, so file upload/serving is unavailable. */
-export class StorageUnconfiguredError extends AppError {
-  constructor(message = "File storage is not configured") {
-    super(message, "storageUnconfigured", 503);
-  }
-}
-
-/** 400 — a multipart upload arrived with no file part. */
-export class NoFileUploadedError extends AppError {
-  constructor(message = "No file uploaded") {
-    super(message, "noFileUploaded", 400);
   }
 }

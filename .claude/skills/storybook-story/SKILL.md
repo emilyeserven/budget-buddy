@@ -6,9 +6,9 @@ description: >-
   decision rule for fixtures. Use when asked to "add a story for X", "write a Storybook story", "add
   a variant to X's stories", "give this component Storybook coverage", "why does this component's
   story need MSW", or "the Storybook build fails". Mirrors `components/ui/button.stories.tsx`
-  (props-only, no MSW) and `routes/items/-components/ItemsManager.stories.tsx` (MSW, hook-backed). Cross-links the
-  `test-structure` skill's "Stories: MSW handlers" section for the MSW mechanism — this skill does
-  not re-document it.
+  (props-only, no MSW); the hook-backed MSW reference was removed with the DB layer. Cross-links the
+  `test-structure` skill's "Stories: MSW" section for the MSW mechanism — this skill does not
+  re-document it.
 ---
 
 # Storybook stories
@@ -31,8 +31,8 @@ So any story can render components that use TanStack Query hooks or `<Link>` wit
 - `<ComponentName>.stories.tsx`, colocated **flat** next to the component — no `stories/` subfolder.
 - `title` namespaces:
   - `"Components/<ComponentName>"` for app components — shared ones in `src/components/` and
-    route-colocated ones in a `routes/**/-components/` folder (e.g. `"Components/ItemsManager"` for
-    `routes/items/-components/ItemsManager.tsx`) — matching the component's name exactly, no
+    route-colocated ones in a `routes/**/-components/` folder (e.g. `"Components/WidgetsManager"`
+    for `routes/widgets/-components/WidgetsManager.tsx`) — matching the component's name exactly, no
     sub-paths. A story moves with its component when it's promoted (see **`tanstack-routes`**).
   - `"UI/<PrimitiveName>"` for the shadcn primitives in `src/components/ui/` (e.g. `"UI/Button"`).
 
@@ -67,7 +67,7 @@ Every non-default story export gets a one-line JSDoc comment directly above it d
 variant demonstrates (a caption on `Default` is welcome when it adds information):
 
 ```tsx
-/** A couple of items; descriptions auto-save on blur. */
+/** A couple of rows; descriptions auto-save on blur. */
 export const Default: Story = {};
 
 /** The empty state. */
@@ -77,14 +77,16 @@ export const Empty: Story = { /* … */ };
 
 ## Fixtures: always factories, never inline literals
 
-Build story data from `test-utils/factories.ts` `make*` functions (`makeItem`) — never hand-write an
-inline object literal for a shared entity. Stories follow the same factory rule as tests, so a shape
-change to the entity only needs updating in one place:
+Build story data for a shared entity from `test-utils/factories.ts` `make*` functions — never
+hand-write an inline object literal for it. Stories follow the same factory rule as tests, so a shape
+change to the entity only needs updating in one place. (`factories.ts` was removed with its only
+factory, `makeItem`, while the app is prototyped on client-side dummy data; recreate it when the
+first shared entity type lands.) `Widget` / `makeWidget` below are placeholders:
 
 ```tsx
-import { makeItem } from "../test-utils/factories";
+import { makeWidget } from "../test-utils/factories";
 
-const item = makeItem({ id: "item-2", name: "Second item", description: "With a description" });
+const widget = makeWidget({ id: "widget-2", name: "Second widget", description: "With a description" });
 ```
 
 ## The decision rule: props-only vs. MSW
@@ -94,10 +96,12 @@ Before writing a story, determine how the component gets its data:
 - **Receives data via props** (a presentational component or primitive) → set `args`, building any
   entity fixtures with `make*` factories. **No MSW.** Reference: `components/ui/button.stories.tsx`.
 
-- **Fetches its own data via a hook internally** (e.g. `ItemsManager`, which calls `useItems()` and
-  the item mutations) → the story **requires MSW**: import `apiHandlers` from
-  `test-utils/story-mocks.ts` and set `parameters: { msw: { handlers: apiHandlers } }` on `meta`.
-  Reference: `routes/items/-components/ItemsManager.stories.tsx`:
+- **Fetches its own data via a hook internally** → the story **requires MSW**: set
+  `parameters: { msw: { handlers } }` on `meta`, with a shared default handler list built from the
+  same `make*` factories so both branches trace back to one fixture source. No current component
+  does this — the reference (`routes/items/-components/ItemsManager.stories.tsx` with the shared
+  `apiHandlers` in `test-utils/story-mocks.ts`) was removed with the DB layer; read it with
+  `git show origin/main:<path>`. The pattern (placeholder names):
 
   ```tsx
   import { http, HttpResponse } from "msw";
@@ -105,28 +109,27 @@ Before writing a story, determine how the component gets its data:
   import { apiHandlers } from "../test-utils/story-mocks";
 
   const meta = {
-    title: "Components/ItemsManager",
-    component: ItemsManager,
+    title: "Components/WidgetsManager",
+    component: WidgetsManager,
     parameters: { msw: { handlers: apiHandlers } },
-  } satisfies Meta<typeof ItemsManager>;
+  } satisfies Meta<typeof WidgetsManager>;
 
   /** The empty state. */
   export const Empty: Story = {
     parameters: {
-      msw: { handlers: [http.get("/api/items", () => HttpResponse.json([])), ...apiHandlers] },
+      msw: { handlers: [http.get("/api/widgets", () => HttpResponse.json([])), ...apiHandlers] },
     },
   };
   ```
 
-  `apiHandlers` is itself built from the same `make*` factories (`sampleItems`), so both branches
-  trace back to one fixture source. A per-story override puts its own handler **first** and spreads
-  `...apiHandlers` after it. When a component starts reading a new endpoint, add a default handler
-  for it to `apiHandlers` rather than repeating it per story. For the full mechanism (decorators, and
-  why stories mock at the network boundary while tests stub `fetch` / mock modules), see the
-  **`test-structure`** skill's "Stories: MSW handlers" section.
+  A per-story override puts its own handler **first** and spreads the defaults after it. When a
+  component starts reading a new endpoint, add a default handler for it to the shared list rather
+  than repeating it per story. For the full mechanism (decorators, and why stories mock at the
+  network boundary while tests stub `fetch` / mock modules), see the **`test-structure`** skill's
+  "Stories: MSW" section.
 
 MSW (`msw`, `http`, `HttpResponse`) is imported **only** in `.stories.tsx` files and
-`test-utils/story-mocks.ts` — never in a `.test.*` file.
+story-mock modules — never in a `.test.*` file.
 
 ## See also
 

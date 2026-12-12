@@ -11,10 +11,23 @@ description: >-
   (multipart upload, streaming a binary response). Cross-links the `api-errors` skill for the
   throw-vs-`reply.code` decision — this skill does not re-document that contract. Also covers
   maintaining an endpoint — "add a field to an existing route body", "a PATCH silently drops my new
-  column".
+  column". PARTLY PAUSED: the generic route recipe still applies, but its references
+  (`routes/items.ts`, `routes/files.ts`) were removed with the DB layer and object storage while the
+  app is prototyped on client-side dummy data.
 ---
 
 # Add a Fastify route/endpoint
+
+> **References removed.** While the app is prototyped on client-side dummy data before committing to
+> a schema, the DB layer (Drizzle/Postgres), the example **Items** entity (`routes/items.ts`,
+> `services/items.ts`, `tests/items.test.ts`) and the files route + object storage (`routes/files.ts`,
+> `utils/objectStore.ts`, `@fastify/multipart`, Garage, `StorageUnconfiguredError` /
+> `NoFileUploadedError`) were removed. The only route module left is `routes/health.ts`. Read the
+> cited references from git history with `git show origin/main:<path>` (e.g.
+> `git show origin/main:packages/middleware/src/routes/items.ts`); the multipart/storage variations
+> below also need `@fastify/multipart` and the removed error classes restored. The JSON-schema,
+> registration and `removeAdditional` guidance still applies to any new route, and the whole skill
+> applies again once a schema is chosen.
 
 Every route module (`packages/middleware/src/routes/<entity>.ts`) follows the same shape. Build a new
 one by copying a complete file rather than from scratch — **`routes/items.ts`** is the base CRUD
@@ -122,8 +135,9 @@ a branch that doesn't match can still strip the payload's real properties via `r
 Adding a column to an existing entity touches these places — skipping step 3 is exactly the silent-drop
 failure above:
 
-1. **`packages/middleware/src/db/schema.ts`** — the column (see the **`db-schema-change`** skill for
-   whether it also needs a `migrate.ts` step).
+1. **`packages/middleware/src/db/schema.ts`** — the column (the `db-schema-change` skill, removed with
+   the DB layer — `git show origin/main:.claude/skills/db-schema-change/SKILL.md` — decided whether
+   it also needs a `migrate.ts` step).
 2. **`packages/types/src/<entity>.ts`** — the row type and `Create*Input`/`Update*Input`.
 3. **The route's schemas** — the shared body properties (so both bodies get it) **and** the response
    schema.

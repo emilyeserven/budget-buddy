@@ -104,8 +104,8 @@ written. Use the `test-structure` skill for harness recipes.
 
 - **client** — Vitest + Testing Library, co-located `*.test.ts(x)`, harness in
   `packages/client/src/test-utils/`. `pnpm --filter=@app/client test`.
-- **middleware** — Node test runner, `packages/middleware/src/tests/**/*.test.ts` (in-memory fake-db
-  helpers in `tests/testDbHelpers.ts`). `pnpm --filter=@app/middleware test`.
+- **middleware** — Node test runner, `packages/middleware/src/tests/**/*.test.ts` (no database while
+  the DB layer is paused, so no fake-db harness). `pnpm --filter=@app/middleware test`.
 - **types** — Node test runner, co-located `packages/types/src/**/*.test.ts`.
   `pnpm --filter=@app/types test`.
 
@@ -126,7 +126,8 @@ Assert observable output for representative **and** edge inputs (empty, boundary
 snapshots of internals. Cover each branch of branchy logic. A new pure client `.test.ts` takes the
 `// @vitest-environment node` pragma (see `vitest-node-environment`). Prefer mock-free tests; mock
 toasts only via `test-utils/toastSpies.ts`; a new module singleton a test mutates gets reset in
-`test-utils/resetStores.ts`. Use the factories in `test-utils/factories.ts`, not inline full objects.
+`test-utils/resetStores.ts`. Use the `make*` factories in `test-utils/factories.ts` (once shared entity types exist again), not
+inline full objects.
 Commit: `test: add coverage for under-tested <area> (Phase 2)`.
 
 ### 2.4 Make existing tests faster and less flaky (once per run)

@@ -8,10 +8,21 @@ description: >-
   test. Use when asked to "add a new entity/table/resource/content type", "add CRUD for X", "scaffold
   X like items", or "give X its own page". Mirrors the starter's one example entity, `items`. Also
   the map for maintaining an entity — renaming, adding a field, or removing it (each step below is a
-  sync point; the sibling skills it links cover field-level detail).
+  sync point; the sibling skills it links cover field-level detail). PAUSED: the DB layer and the
+  Items reference were removed while the app is prototyped on client-side dummy data; applies again
+  once a schema is chosen.
 ---
 
 # Add an entity
+
+> **Paused — the database layer is removed.** While the app is prototyped on client-side dummy data
+> before committing to a schema, the DB layer (Drizzle, Postgres, `db/schema.ts`, `migrate.ts`,
+> `pnpm push:dev`) and the example **Items** entity were removed end to end, along with the fake-db test harness (`tests/testDbHelpers.ts`), `utils/slug.ts`, the
+> client `lib/api/` folder, `test-utils/factories.ts` and `test-utils/story-mocks.ts`. The files this
+> skill cites no longer exist on this branch; read them from git history with
+> `git show origin/main:<path>` (e.g.
+> `git show origin/main:packages/middleware/src/routes/items.ts`). This skill applies again once a
+> schema is chosen and the DB layer is restored.
 
 The starter ships exactly one example entity, **`items`** (`id, name, slug, description, createdAt,
 updatedAt`), wired through every layer. A new entity copies that surface file by file. Below,
@@ -40,8 +51,9 @@ Against a populated database `drizzle-kit push` treats a new table as a "truncat
 non-TTY production deploy it bails while exiting 0, silently skipping the table (and any other additive
 change in that run), and every query then 500s with `relation … does not exist`. Add an idempotent
 `CREATE TABLE IF NOT EXISTS` step mirroring the schema, with **no `REFERENCES` to a push-created table**
-(declare FK columns as plain `uuid`; push adds the constraint). The full rules and a worked example are
-in the **`db-schema-change`** skill. Then `pnpm push:dev`.
+(declare FK columns as plain `uuid`; push adds the constraint). The full rules and a worked example were
+in the **`db-schema-change`** skill (removed with the DB layer; recover it with
+`git show origin/main:.claude/skills/db-schema-change/SKILL.md`). Then `pnpm push:dev`.
 
 ### 3. Service — `packages/middleware/src/services/widgets.ts`
 

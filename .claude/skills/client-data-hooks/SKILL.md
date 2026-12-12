@@ -10,10 +10,20 @@ description: >-
   invalidation", "add a useXBySlug", "add an extra endpoint to an API module", or when the `add-entity`
   skill's client hook step needs unpacking. Mirrors `hooks/useItems.ts` + `lib/api/items.ts`. Also
   covers maintaining a hook — "add a cross-entity invalidation", "a rename doesn't refresh the other
-  list".
+  list". PAUSED: the reference hook/API pair and `lib/api/` were removed with the DB layer while the
+  app is prototyped on client-side dummy data; applies again once a schema is chosen.
 ---
 
 # Client data hooks
+
+> **Paused — the database layer is removed.** While the app is prototyped on client-side dummy data
+> before committing to a schema, the DB layer and the example **Items** entity were removed end to
+> end, including the whole client `lib/api/` folder (`client.ts` with `request` / `createCrudApi` /
+> `uploadFile`, and `items.ts`), `hooks/useItems.ts`, `test-utils/factories.ts` and
+> `test-utils/story-mocks.ts`. No data hooks exist on this branch; read the cited files from git
+> history with `git show origin/main:<path>` (e.g.
+> `git show origin/main:packages/client/src/hooks/useItems.ts`). This skill applies again once a
+> schema is chosen and an API serves data.
 
 Every entity has an API module `packages/client/src/lib/api/<entity>.ts` and a data-hook file
 `packages/client/src/hooks/use<Entity>.ts`. Copy the reference pair — **`lib/api/items.ts`** +

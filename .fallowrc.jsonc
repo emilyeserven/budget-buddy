@@ -7,11 +7,9 @@
     "packages/client/src/main.tsx",
     "packages/client/src/test-utils/**/*.{ts,tsx}",
     "**/vite.config.ts",
-    "**/drizzle.config.ts",
     "scripts/*.mjs"
   ],
   "ignorePatterns": ["**/*.gen.ts", "**/dist/**", ".claude/**"],
-  // `pg` is the Postgres driver loaded by Drizzle at runtime (never imported by name in source).
   // `pino-pretty` is the pino log transport loaded by name via `{ transport: { target: "pino-pretty" } }`
   // in app.ts — pino resolves it dynamically, so there is no ES import for fallow to see.
   // The eslint-* / typescript-eslint / @tanstack/eslint-plugin-* packages are peerDependencies of
@@ -20,7 +18,6 @@
   // config and never references the plugins by name -- so fallow's import-graph detector can't see
   // they're used. They are required; list them here so the audit reflects real health.
   "ignoreDependencies": [
-    "pg",
     "pino-pretty",
     "@eslint/js",
     "@stylistic/eslint-plugin",

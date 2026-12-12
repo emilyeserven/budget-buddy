@@ -1,28 +1,35 @@
 ---
 name: test-structure
 description: >-
-  Decide how to structure a test in this app — pick the right one of the three coexisting mocking
-  worlds and follow its harness recipe. Use when writing a new test and asking "how do I mock the db
-  / a hook / an API here", "should this be a fake-db test or a component test", "why does my service
-  test not see my query", "how do I mock `@/db`", "how do I mock the toasts", "when do I use MSW",
-  or "how do the fake db / renderWithRouter / MSW pieces fit together". Covers the decision rule and
-  both harness recipes (the middleware in-memory fake `db`, and the client `renderWithRouter` +
-  stubbed `fetch` / `vi.mock`), the toast-mocking seam, and MSW as a story-only tool. Pairs with the
-  `vitest-node-environment` skill (what env a new test runs under) and `what-not-to-test` (whether
-  to write one at all) so the three form one story.
+  Decide how to structure a test in this app — pick the right one of the coexisting test/mock worlds
+  and follow its harness recipe. Use when writing a new test and asking "how do I mock a hook / an
+  API / a module here", "should this be an `app.inject` test or a component test", "how do I mock
+  the toasts", "when do I use MSW", or "how do renderWithRouter / stubbed fetch / MSW fit together".
+  Covers the decision rule, the middleware `node:test` recipes (`app.inject` on a minimal Fastify
+  app, plain helper tests), the client `renderWithRouter` + stubbed `fetch` / `vi.mock` recipe, the
+  toast-mocking seam, and MSW as a story-only tool. Notes that the middleware fake-`db` harness was
+  removed with the database layer. Pairs with the `vitest-node-environment` skill (what env a new
+  test runs under) and `what-not-to-test` (whether to write one at all).
 ---
 
 # Test structure
 
-The repo has **three coexisting test/mock worlds**. They don't overlap — reaching into the wrong one
-is the common failure mode this skill prevents:
+> **Database paused.** The DB layer (Drizzle/Postgres), the example **Items** entity and the
+> middleware **in-memory fake-`db` harness** (`tests/testDbHelpers.ts`) were removed while the app is
+> prototyped on client-side dummy data. The harness and its reference test can be read from git
+> history (`git show origin/main:packages/middleware/src/tests/testDbHelpers.ts`,
+> `git show origin/main:packages/middleware/src/tests/items.test.ts`); bring them back when a schema
+> is chosen and services query a database again.
 
-1. **Middleware service tests** run under the `node:test` runner against a hand-rolled **in-memory
-   fake `db`** that swaps out the real Drizzle client. No live Postgres, no HTTP.
-2. **Client component tests** run under Vitest and mount the component with `renderWithRouter`, then
-   cut it off from the network — either by stubbing `fetch` (the real data hooks run against canned
-   responses) or by `vi.mock`-ing the hook module. No real server.
-3. **Stories** mock at the **network** boundary with **MSW** handlers from `test-utils/story-mocks.ts`.
+The repo has **coexisting test/mock worlds**. They don't overlap — reaching into the wrong one is the
+common failure mode this skill prevents:
+
+1. **Middleware tests** run under the `node:test` runner. With no database, they cover the HTTP/error
+   contract via `app.inject` on a minimal Fastify app, plus plain helper tests. No live server.
+2. **Client tests** run under Vitest. Components mount with `render` (or `renderWithRouter` when they
+   use router primitives) and are cut off from the network — by stubbing `fetch` or `vi.mock`-ing a
+   hook module. Pure helpers are tested directly. No real server.
+3. **Stories** mock at the **network** boundary with **MSW** (wired in `.storybook/preview.tsx`).
    MSW is a **story-only** tool here — it never appears in a `.test.*` file.
 
 This skill picks *which* world a given test belongs to and how to wire it. Two sibling skills own the
@@ -32,20 +39,20 @@ skill decides *whether* the test should exist at all.
 
 ## The decision
 
-- **Testing middleware service logic** (a `services/*.ts` function's branching, dedup, slug
-  generation, not-found / duplicate errors) → a **fake-db test** under `node:test`
-  (`packages/middleware/src/tests/testDbHelpers.ts`). Reference: `tests/items.test.ts`.
-- **Testing the HTTP/error contract** without a database (status codes, the error envelope, schema
-  validation 400s) → build a tiny Fastify app in the test with just the pieces under test and use
-  `app.inject`. Reference: `tests/errorHandler.test.ts` (wires only `errorHandler` + throwing routes).
-- **Testing pure middleware helpers** → a plain `node:test` file, no fake. Reference: `tests/slug.test.ts`.
+- **Testing the HTTP/error contract** (status codes, the error envelope, schema validation 400s) →
+  build a tiny Fastify app in the test with just the pieces under test and use `app.inject`.
+  Reference: `packages/middleware/src/tests/errorHandler.test.ts` (wires only `errorHandler` +
+  throwing routes).
+- **Testing pure middleware helpers / service logic that doesn't touch a database** → a plain
+  `node:test` file, no fake. Put it in `packages/middleware/src/tests/*.test.ts`.
 - **Testing client component behavior** (what renders, what a blur/change fires, which toast is
-  recorded) → **`renderWithRouter`** under jsdom, with `fetch` stubbed or the hook module mocked.
-  Fixtures come from the `make*` factories. Reference: `routes/items/-components/ItemsManager.test.tsx`.
+  recorded) → `render` under jsdom; use **`renderWithRouter`** if the component uses `<Link>` /
+  router hooks; stub `fetch` or mock the hook module if it fetches. A presentational component given
+  props needs none of that. Reference: `components/ui/data-table.test.tsx`.
 - **Testing a pure client helper** (parser/formatter/predicate/reducer) → a `.test.ts` with the
   line-1 `// @vitest-environment node` pragma. Reference: `lib/apiError.test.ts`.
-- **Feeding a story realistic data** → **MSW `apiHandlers`** from `test-utils/story-mocks.ts`, wired
-  through Storybook. Never in a test.
+- **Feeding a story realistic data** → props built from fixtures, or MSW handlers when the component
+  fetches its own data. Never MSW in a test.
 
 **When each is wrong:**
 
@@ -53,62 +60,16 @@ skill decides *whether* the test should exist at all.
   Vitest setup at all. Tests stub `fetch` or mock modules; stories use MSW.
 - Don't **render a component to test a pure helper**. Extract it and unit-test it directly — that
   also moves the test onto the faster node project.
-- Don't try to test a route against a **live server + database**. Routes are thin; the logic lives in
-  the service, and the service is what the fake-db test exercises. Route-level concerns (validation,
-  error shape) are covered with `app.inject` on a minimal app.
+- Don't try to test a route against a **live server**. Route-level concerns (validation, error shape)
+  are covered with `app.inject` on a minimal app; logic lives in services and is tested directly.
 
-## Middleware: the fake-db harness
+### Middleware: `node:test` notes
 
-`createFakeDb(tables)` (`packages/middleware/src/tests/testDbHelpers.ts`) takes an array of
-`{ table, rows }` fixtures registered by Drizzle **table-object identity**, closes over the row
-arrays **by reference**, and mutates them in place. It walks real Drizzle condition objects back into
-row filters, resolving each `Column` to the **TS property key** (rows use `createdAt`, not
-`created_at`).
-
-**Supports:** `select(cols?).from(table)`, `.where(...)` for `eq` / `and(...)` / `isNull` /
-`inArray`, `.orderBy(asc|desc)`, `.limit(n)`, `insert(table).values(...)` with `.returning()` /
-`.onConflictDoNothing()` (dedups on `slug`, and is chainable to `.returning()`),
-`update(table).set(...).where(...)` (+ `.returning()`), `delete(table).where(...)` (+ `.returning()`),
-`transaction(cb)` (the `tx` is the same fake — no real rollback), and a placeholder `$count(...)`.
-Auto-generates `id` (`fake-id-N`) when a row doesn't supply one; reset with `resetFakeIds()`.
-
-**Does NOT support:** ``execute(sql`…`)`` (**throws by default** — override it, see below), `or` /
-`ne` / `gt` / `lt` / `like` (not parsed — they collapse or drop), joins, real FK cascade,
-`onConflictDoUpdate`, aggregation/grouping.
-
-### The mock-before-import ordering
-
-ES module imports are cached process-wide, so **`mock.module("@/db", …)` must run before the service
-module is first imported**. Every fake-db test file follows this order: static imports of `node:test`,
-schema tables, and the harness → build the fake → install the mock → **then** `await import` the
-service. From `tests/items.test.ts`:
-
-```ts
-import { mock, test } from "node:test";
-import { items } from "@/db/schema";
-import { createFakeDb, resetFakeIds } from "@/tests/testDbHelpers";
-
-// Mutable, never-reassigned fixture array — the fake `db` closes over it by reference.
-const itemRows: Record<string, unknown>[] = [];
-
-function resetRows(rows: Record<string, unknown>[] = []): void {
-  resetFakeIds();
-  itemRows.length = 0;      // mutate in place; reassigning would detach the fake
-  itemRows.push(...rows);
-}
-
-const db = createFakeDb([{ table: items, rows: itemRows }]);
-
-mock.module("@/db", { namedExports: { db } });   // BEFORE the dynamic import
-
-const { createItem, deleteItem, getItem, updateItem } = await import("@/services/items");
-```
-
-Call `resetRows(...)` at the top of each `test(...)` so tests don't share state. The middleware
-`test` script passes `--experimental-test-module-mocks`, which `mock.module` requires.
-
-**Partial mock** for a transitively-imported module you only want to tweak: `namedExports` replaces a
-module wholesale, so re-import the real one and spread it, overriding just the one export:
+The middleware `test` script passes `--experimental-test-module-mocks`, so `mock.module(...)` is
+available. ES module imports are cached process-wide, so a `mock.module` must run **before** the
+module that imports the mocked one is first imported — install the mock, then `await import(...)` the
+module under test. **Partial mock** for a transitively-imported module you only want to tweak:
+`namedExports` replaces a module wholesale, so re-import the real one and spread it:
 
 ```ts
 const real = await import("@/services/someService");
@@ -117,49 +78,6 @@ mock.module("@/services/someService", {
 });
 ```
 
-### The select-then-branch contract (why the fake depends on it)
-
-A service that upserts must do it as **SELECT → branch in JS → separate UPDATE/INSERT**, never a
-DB-level `onConflictDoUpdate` — because the fake has no atomic upsert. Shape:
-
-```ts
-const [existing] = await db.select().from(table).where(eq(table.key, key));
-if (existing) {
-  const [row] = await db.update(table).set({ value, updatedAt: new Date() })
-    .where(eq(table.key, key)).returning();
-  return toRecord(row);
-}
-const [row] = await db.insert(table).values({ key, value }).returning();
-return toRecord(row);
-```
-
-Each of read / branch / write is a primitive the fake supports, so the real conflict-resolution logic
-runs in JS where the test can drive it. `services/items.ts`'s duplicate-name check (select, then throw
-a 409 `duplicateName` `AppError`, then insert) is the same idea.
-
-### When the fake can't parse a query
-
-Three escape hatches, preferred order:
-
-1. **Restructure the service into select-then-branch** so it only emits supported primitives.
-   Preferred: it makes the *service* more testable rather than teaching the fake new tricks.
-2. **Override `db.execute`** for a service that must run one raw ``sql`…` `` statement. Assign the
-   override **before** `mock.module` / the service import, and use the exported
-   `extractParams(query)` to read the template's interpolated values in order (table references
-   render as identifiers, not params):
-
-   ```ts
-   db.execute = async (query: unknown): Promise<{ rows: unknown[] }> => {
-     const [deletedId, targetId] = extractParams(query);
-     const survivors = rows.filter(/* replicate the SQL's semantics in JS */);
-     rows.length = 0; rows.push(...survivors);
-     return { rows: [] };
-   };
-   ```
-
-3. **Extend `testDbHelpers.ts`** with the missing primitive — only when several services need it,
-   and keep the additions condition-honest (a no-op `.where` would let wrong queries pass).
-
 ## Client: renderWithRouter + a network cut-off
 
 `renderWithRouter(ui, { paths? })` (`packages/client/src/test-utils/router.tsx`) mounts `ui` at the
@@ -167,19 +85,21 @@ index route of a minimal in-memory TanStack Router inside a fresh `QueryClient` 
 queries and mutations). It's **async** — always `await` it (the mount is wrapped in `act` to flush
 the router's settle). Pass `paths` for every route a rendered `<Link>` targets.
 
-The query cache is **empty**, so any real data hook that runs will hit `fetch`. Cut it off one of two
-ways:
+The query cache is **empty**, so any real data hook that runs will hit `fetch`.
+There is currently no data-fetching component (the Items reference — `ItemsManager.test.tsx`,
+`hooks/useItems.ts`, `lib/api/` — was removed with the DB layer; read it with
+`git show origin/main:packages/client/src/routes/items/-components/ItemsManager.test.tsx`). When one
+returns, cut it off one of two ways (`Widget` / `useWidgets` / `makeWidget` below are placeholders):
 
-**A. Stub `fetch` and let the real hooks run** (the reference — `routes/items/-components/ItemsManager.test.tsx`).
-This exercises the real `hooks/useItems.ts` + `lib/api/items.ts` path, and you assert on the request
-the component made:
+**A. Stub `fetch` and let the real hooks run.** This exercises the real hook + API-module path, and
+you assert on the request the component made:
 
 ```ts
-function stubApi(items = [makeItem()]) {
+function stubApi(widgets = [makeWidget()]) {
   const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
     const method = init?.method ?? "GET";
-    if (method === "GET") return Response.json(items);
-    if (method === "PATCH") return Response.json(items[0]);
+    if (method === "GET") return Response.json(widgets);
+    if (method === "PATCH") return Response.json(widgets[0]);
     return new Response(null, { status: 204 });
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -189,12 +109,12 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 it("auto-saves the description on blur", async () => {
   const fetchMock = stubApi();
-  await renderWithRouter(<ItemsManager />);
+  await renderWithRouter(<WidgetsManager />);
   const textarea = await screen.findByLabelText("Description");
   fireEvent.change(textarea, { target: { value: "New text" } });
   fireEvent.blur(textarea);
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
-    "/api/items/item-1", expect.objectContaining({ method: "PATCH" })));
+    "/api/widgets/widget-1", expect.objectContaining({ method: "PATCH" })));
 });
 ```
 
@@ -203,11 +123,11 @@ it("auto-saves the description on blur", async () => {
 the list hook *and* each mutation — or the unmocked one runs for real against an unstubbed `fetch`:
 
 ```ts
-vi.mock("@/hooks/useItems", () => ({
-  useItems: () => ({ data: [makeItem()], isLoading: false }),
-  useCreateItem: () => ({ mutate: vi.fn(), isPending: false }),
-  useUpdateItem: () => ({ mutate: (vars, opts) => opts?.onSuccess?.(makeItem({ id: vars.id, ...vars.input })) }),
-  useDeleteItem: () => ({ mutate: vi.fn() }),
+vi.mock("@/hooks/useWidgets", () => ({
+  useWidgets: () => ({ data: [makeWidget()], isLoading: false }),
+  useCreateWidget: () => ({ mutate: vi.fn(), isPending: false }),
+  useUpdateWidget: () => ({ mutate: (vars, opts) => opts?.onSuccess?.(makeWidget({ id: vars.id, ...vars.input })) }),
+  useDeleteWidget: () => ({ mutate: vi.fn() }),
 }));
 ```
 
@@ -218,15 +138,15 @@ Both `vi.stubGlobal` and `vi.mock` move the file into the isolated `mocked` Vite
 (e.g. a presentational component given props, like `components/ui/data-table.test.tsx`), it rides
 the faster non-isolated project. A plain `vi.fn()` callback prop does **not** count as a mock.
 
-**Fixtures come from `make*` factories** (`test-utils/factories.ts` — `makeItem`). Never re-list a
-shared entity's fields inline: an inline literal silently drifts when the type gains/loses a field
-and only surfaces as a typecheck failure. When you add a shared entity type, add its factory in the
-same change. (A factory self-test is itself not worth writing — see **`what-not-to-test`**.)
+**Fixtures come from `make*` factories** in `test-utils/factories.ts`. That file was removed along
+with its only factory (`makeItem`); recreate it when the first shared entity type lands. Never
+re-list a shared entity's fields inline: an inline literal silently drifts when the type gains/loses
+a field and only surfaces as a typecheck failure. When you add a shared entity type, add its factory
+in the same change. (A factory self-test is itself not worth writing — see **`what-not-to-test`**.)
 
 ### Asserting toasts: one seam
 
-- **Prefer mock-free:** assert on the real `notificationStore` — every toast is recorded there.
-  `ItemsManager.test.tsx` checks
+- **Prefer mock-free:** assert on the real `notificationStore` — every toast is recorded there, e.g.
   `useNotificationStore.getState().notifications[0]?.message` equals `"Updated Description"`. The
   store is reset between files by `test-utils/resetStores.ts`.
 - **If you must spy**, mock only through the shared seam `test-utils/toastSpies.ts`, which stands in
@@ -252,32 +172,34 @@ the pointer-driven open. Open with a keyboard event, then click the revealed ite
 `fireEvent.keyDown(trigger, { key: "ArrowDown" })` for a Select (`role="option"`),
 `fireEvent.keyDown(trigger, { key: " " })` for a DropdownMenu (`role="menuitem"`).
 
-## Stories: MSW handlers
+## Stories: MSW
 
-Stories mock at the **network** boundary. `test-utils/story-mocks.ts` exports `apiHandlers` (MSW
-handlers for the `/api/items` routes the data-driven stories read) plus `sampleItems` built from the
-same `make*` factories. MSW is wired globally in `packages/client/.storybook/preview.tsx`
-(`initialize({ onUnhandledRequest: "bypass" })` + `mswLoader`), alongside the `withQueryClient` /
-`withRouter` decorators — the Storybook analogues of the test harness, so the real data
-hooks run against MSW in a story.
+Stories mock at the **network** boundary. MSW is wired globally in
+`packages/client/.storybook/preview.tsx` (`initialize({ onUnhandledRequest: "bypass" })` +
+`mswLoader`), alongside the `withQueryClient` / `withRouter` decorators — the Storybook analogues of
+the test harness, so real data hooks can run against MSW in a story.
 
-A story opts in via a parameter, and overrides per-story by putting its handler **first** and
-spreading the defaults after it (from `routes/items/-components/ItemsManager.stories.tsx`):
+There is currently **no shared handler module**: `test-utils/story-mocks.ts` (`apiHandlers`,
+`sampleItems`) was removed with the Items entity, and every current story is props-only. When a
+component that fetches its own data returns, recreate a shared handler list (built from the `make*`
+factories) and opt in per story; a per-story override puts its handler **first** and spreads the
+defaults after it:
 
 ```tsx
+import { http, HttpResponse } from "msw";
 import { apiHandlers } from "../test-utils/story-mocks";
-const meta = { component: ItemsManager, parameters: { msw: { handlers: apiHandlers } } };
+const meta = { component: WidgetsManager, parameters: { msw: { handlers: apiHandlers } } };
 // per-story override:
 export const Empty: Story = {
-  parameters: { msw: { handlers: [http.get("/api/items", () => HttpResponse.json([])), ...apiHandlers] } },
+  parameters: { msw: { handlers: [http.get("/api/widgets", () => HttpResponse.json([])), ...apiHandlers] } },
 };
 ```
 
-When you add an endpoint a story reads, add its default handler to `apiHandlers`.
+The previous version is at `git show origin/main:packages/client/src/test-utils/story-mocks.ts`.
 
 **Story-only, guaranteed:** `msw` / `http` / `HttpResponse` are imported only in `.stories.tsx` files
-and `story-mocks.ts` itself; there is no `from "msw"` in any `.test.*` file. Keep the two apart. See
-the **`storybook-story`** skill for the story file conventions.
+and story-mock modules — there is no `from "msw"` in any `.test.*` file. Keep the two apart. See the
+**`storybook-story`** skill for the story file conventions.
 
 ## See also
 
@@ -285,5 +207,5 @@ the **`storybook-story`** skill for the story file conventions.
   lands in; the fresh-world reset rules for the non-isolated projects.
 - **`what-not-to-test`** — whether a test should exist at all.
 - **`toast-notifications`** — the toast/auto-save wording the seam above asserts.
-- **`add-entity`** / **`add-endpoint`** — scaffolds whose test steps follow these recipes (a
-  `make<X>` factory, a fake-db service test).
+- **`add-entity`** / **`add-endpoint`** — scaffolds (paused with the DB layer) whose test steps
+  follow these recipes.

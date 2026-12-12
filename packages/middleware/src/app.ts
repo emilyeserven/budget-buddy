@@ -1,13 +1,10 @@
 import type { FastifyInstance } from "fastify";
 
 import cors from "@fastify/cors";
-import multipart from "@fastify/multipart";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import Fastify from "fastify";
-import { fileRoutes } from "@/routes/files";
 import { healthRoutes } from "@/routes/health";
-import { itemRoutes } from "@/routes/items";
 import { errorHandler } from "@/utils/errorHandler";
 
 /**
@@ -52,15 +49,6 @@ export async function buildApp(): Promise<FastifyInstance> {
     origin: true,
   });
 
-  // File uploads. Cap the raw upload so a huge file can't exhaust memory on a small host.
-  await app.register(multipart, {
-    throwFileSizeLimit: true,
-    limits: {
-      fileSize: Number(process.env.UPLOAD_MAX_BYTES ?? 8 * 1024 * 1024),
-      files: 1,
-    },
-  });
-
   if (docsEnabled()) {
     await app.register(swagger, {
       openapi: {
@@ -72,14 +60,6 @@ export async function buildApp(): Promise<FastifyInstance> {
           {
             name: "health",
             description: "Service health",
-          },
-          {
-            name: "items",
-            description: "Example CRUD entity",
-          },
-          {
-            name: "files",
-            description: "File upload/serving via the S3-compatible object store",
           },
         ],
       },
@@ -106,8 +86,6 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   await app.register(healthRoutes);
-  await app.register(itemRoutes);
-  await app.register(fileRoutes);
 
   return app;
 }

@@ -94,7 +94,6 @@ COPY --from=build-types /app/packages/types/dist/ ./packages/types/dist/
 COPY --from=build-types /app/packages/types/src/ ./packages/types/src/
 COPY --from=build-middleware /app/packages/middleware/dist/ ./packages/middleware/dist/
 COPY --from=build-middleware /app/packages/middleware/src/ ./packages/middleware/src/
-COPY --from=build-middleware /app/packages/middleware/drizzle.config.ts ./packages/middleware/drizzle.config.ts
 COPY --from=build-client /app/packages/client/dist/ ./packages/client/dist/
 COPY --from=build-client /app/packages/client/storybook-static/ ./packages/client/storybook-static/
 COPY packages/gateway/server.js ./packages/gateway/server.js
@@ -103,7 +102,7 @@ WORKDIR /app/packages/gateway
 
 EXPOSE 3000
 
-# Generous start period: the first boot applies the schema and a Pi can take a while to warm up.
+# Generous start period: a Pi can take a while to warm up.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 

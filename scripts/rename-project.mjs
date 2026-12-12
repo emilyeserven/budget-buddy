@@ -6,7 +6,6 @@
 // Rewrites, across every tracked text file:
 //   - the npm scope `@app/` → `@<scope>/` (default: the project name),
 //   - the root package name `app-core` → <project-name>,
-//   - the default database / bucket name `app` in connection strings and S3 defaults,
 //   - the UI/PWA display name "App" in index.html + the PWA manifest + the sidebar header.
 // Then run `pnpm install` to refresh the lockfile. Safe to run once; re-running is a no-op.
 import { execSync } from "node:child_process";
@@ -39,11 +38,6 @@ const files = execSync("git ls-files", {
 const rules = [
   [/@app\//g, `@${scope}/`],
   [/"app-core"/g, `"${name}"`],
-  [/localhost:5432\/app\b/g, `localhost:5432/${name}`],
-  [/POSTGRES_DB:-app\}/g, `POSTGRES_DB:-${name}}`],
-  [/S3_BUCKET:-app\}/g, `S3_BUCKET:-${name}}`],
-  [/S3_BUCKET=app$/gm, `S3_BUCKET=${name}`],
-  [/S3_BUCKET \?\? "app"/g, `S3_BUCKET ?? "${name}"`],
   [/<title>App<\/title>/g, `<title>${title}</title>`, "packages/client/index.html"],
   [/name: "App",\n(\s+)short_name: "App",/g, `name: "${title}",\n$1short_name: "${title}",`, "packages/client/vite.config.ts"],
   [/font-semibold">App</g, `font-semibold">${title}<`, "packages/client/src/components/AppSidebar.tsx"],

@@ -24,7 +24,7 @@ projects** at config load, by scanning each file's source:
 - **`mocked`** — any file calling `vi.mock` / `doMock` / `unmock` / `hoisted` / `stubGlobal` /
   `stubEnv` / `setSystemTime`. jsdom by default (a per-file pragma still wins), full per-file
   isolation — these APIs mutate worker-global state that Vitest only resets under isolation.
-  e.g. `routes/items/-components/ItemsManager.test.tsx` (`stubGlobal("fetch")`), and the node-pragma
+  e.g. a component test that `stubGlobal("fetch")`s, and the node-pragma
   `lib/autoSave.test.ts` / `lib/notifications.test.ts` / `lib/pwa.test.ts` (`vi.mock`).
 
 The config throws at load if the partition ever loses a file, and `sequence.groupOrder` runs the
@@ -48,7 +48,8 @@ isolation dimension on top (there is no config-level env glob mapping — Vitest
   CI always cold-load the config).
 
 This skill picks the *environment*; the **`test-structure`** skill covers *how to build* the test
-(fake `db`, `renderWithRouter` + stubbed `fetch` / `vi.mock`, MSW for stories), and
+(`app.inject` on the middleware, `renderWithRouter` + stubbed `fetch` / `vi.mock`, MSW for
+stories), and
 **`what-not-to-test`** covers *whether* to write it at all.
 
 ## The decision rule
