@@ -85,6 +85,11 @@ has the full checklist):
   (a registry, the `@app/types` barrel) may carry a file-top
   `/* eslint-disable import/max-dependencies -- reason */`; `components/ui/**` is already off. Don't
   raise the cap.
+- **Name compound `if` conditions.** The repo-local lint rule `local/max-if-conditions`
+  (`scripts/eslint-rules/`) rejects an `if` chaining more than two `&&`/`||` conditions; assign the
+  condition to a descriptively named boolean (`const mixesDatetimeWithDateOrTime = …; if (…)`). When
+  the check narrows types (`x !== undefined`), destructure the fields into `const`s first — TS
+  narrows through a named boolean only for local consts, not `obj.prop`.
 - **Conventional Commits** are enforced by commitlint (commit-msg hook) and the `pr-title` workflow.
   Valid types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
   `revert`. release-please derives `CHANGELOG.md` and versions from them. **PR titles** need the
