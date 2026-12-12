@@ -1,9 +1,6 @@
 import type { CsvIngestResult, CsvPreview, Entity, Transaction, TransactionRow } from "@app/types";
 
-import { MOCK_ACCOUNTS } from "@/lib/mockData/accounts";
-import { MOCK_CSV_PREVIEW } from "@/lib/mockData/csvPreview";
-import { MOCK_ENTITIES } from "@/lib/mockData/entities";
-import { MOCK_TRANSACTIONS } from "@/lib/mockData/transactions";
+import { MOCK_ACCOUNTS, MOCK_CSV_PREVIEW, MOCK_ENTITIES, MOCK_TRANSACTIONS } from "@/lib/mockData";
 
 /**
  * Transactions + CSV import API — MOCKED (issue #1). Every call resolves static dummy data from

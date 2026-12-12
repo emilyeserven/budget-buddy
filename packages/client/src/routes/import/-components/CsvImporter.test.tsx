@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CsvImporter } from "./CsvImporter";
 
-import { MOCK_CSV_PREVIEW } from "@/lib/mockData/csvPreview";
+import { MOCK_CSV_PREVIEW } from "@/lib/mockData";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { renderWithRouter } from "@/test-utils/router";
 
