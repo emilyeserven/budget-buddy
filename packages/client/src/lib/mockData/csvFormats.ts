@@ -16,15 +16,38 @@ export const MOCK_CSV_FORMATS: CsvFormat[] = [
     columnMap: [
       {
         columnIndex: 0,
-        transactionCol: "date",
+        colType: "date",
+        colLabel: "Date",
       },
       {
         columnIndex: 1,
-        transactionCol: "name",
+        colType: "name",
+        colLabel: "Description",
+      },
+      {
+        columnIndex: 2,
+        colType: "arbitrary",
+        colLabel: "Status",
+      },
+      {
+        columnIndex: 3,
+        colType: "arbitrary",
+        colLabel: "Currency",
       },
       {
         columnIndex: 4,
-        transactionCol: "total",
+        colType: "total",
+        colLabel: "Amount",
+      },
+      {
+        columnIndex: 5,
+        colType: "arbitrary",
+        colLabel: "Ending Balance",
+      },
+      {
+        columnIndex: 6,
+        colType: "arbitrary",
+        colLabel: "Reference",
       },
     ],
   },
@@ -35,16 +58,39 @@ export const MOCK_CSV_FORMATS: CsvFormat[] = [
     account: MOCK_IDS.credit,
     columnMap: [
       {
+        columnIndex: 0,
+        colType: "arbitrary",
+        colLabel: "Details",
+      },
+      {
         columnIndex: 1,
-        transactionCol: "date",
+        colType: "date",
+        colLabel: "Posting Date",
       },
       {
         columnIndex: 2,
-        transactionCol: "name",
+        colType: "name",
+        colLabel: "Description",
       },
       {
         columnIndex: 3,
-        transactionCol: "total",
+        colType: "total",
+        colLabel: "Amount",
+      },
+      {
+        columnIndex: 4,
+        colType: "arbitrary",
+        colLabel: "Type",
+      },
+      {
+        columnIndex: 5,
+        colType: "arbitrary",
+        colLabel: "Balance",
+      },
+      {
+        columnIndex: 6,
+        colType: "arbitrary",
+        colLabel: "Check or Slip #",
       },
     ],
   },

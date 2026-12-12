@@ -5,7 +5,7 @@ import { CsvPreviewTable } from "./CsvPreviewTable";
 import { FormatScenarioPicker } from "./FormatScenarioPicker";
 import { MatchedFormatPanel } from "./MatchedFormatPanel";
 import { useCsvImport } from "./useCsvImport";
-import { formatSourceName } from "../-utils/csvFormat";
+import { formatSourceNames } from "../-utils/csvFormat";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,44 +15,33 @@ import { MOCK_ACCOUNTS, MOCK_ENTITIES } from "@/lib/mockData";
 
 interface FormatStepProps {
   preview: CsvPreview;
-  matchedFormat: CsvFormat | undefined;
-  confirmedFormat: CsvFormat | null;
-  onConfirm: (format: CsvFormat) => void;
+  /** The format the file is read with, once one is matched or created. */
+  activeFormat: CsvFormat | null;
+  onCreated: (format: CsvFormat) => void;
 }
 
-/** A matched format offers to read the file with it; an unmatched file gets the column mapper. */
+/**
+ * With a format assigned, the preview captions each column with its type and shows the format's
+ * institution and account below; with none (an unmatched file), the column mapper creates one.
+ */
 function FormatStep({
-  preview, matchedFormat, confirmedFormat, onConfirm,
+  preview, activeFormat, onCreated,
 }: FormatStepProps) {
-  if (!matchedFormat) {
-    return confirmedFormat
-      ? (
-        <>
-          <MatchedFormatPanel
-            format={confirmedFormat}
-            sourceName={formatSourceName(confirmedFormat, MOCK_ENTITIES, MOCK_ACCOUNTS)}
-            confirmed
-            onConfirm={() => undefined}
-          />
-          <CsvPreviewTable preview={preview} />
-        </>
-      )
-      : (
-        <ColumnMapper
-          preview={preview}
-          onSaved={onConfirm}
-        />
-      );
+  if (!activeFormat) {
+    return (
+      <ColumnMapper
+        preview={preview}
+        onSaved={onCreated}
+      />
+    );
   }
   return (
     <>
-      <MatchedFormatPanel
-        format={matchedFormat}
-        sourceName={formatSourceName(matchedFormat, MOCK_ENTITIES, MOCK_ACCOUNTS)}
-        confirmed={confirmedFormat?.id === matchedFormat.id}
-        onConfirm={() => onConfirm(matchedFormat)}
+      <CsvPreviewTable
+        preview={preview}
+        columnMap={activeFormat.columnMap}
       />
-      <CsvPreviewTable preview={preview} />
+      <MatchedFormatPanel {...formatSourceNames(activeFormat, MOCK_ENTITIES, MOCK_ACCOUNTS)} />
     </>
   );
 }
@@ -99,9 +88,8 @@ export function CsvImporter() {
                   <FormatStep
                     key={csvImport.scenario}
                     preview={preview}
-                    matchedFormat={csvImport.matchedFormat}
-                    confirmedFormat={csvImport.confirmedFormat}
-                    onConfirm={csvImport.confirmFormat}
+                    activeFormat={csvImport.activeFormat}
+                    onCreated={csvImport.setCreatedFormat}
                   />
                 )
                 : <CsvPreviewTable preview={preview} />}

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CsvImporter } from "./CsvImporter";
 
-import { MOCK_CSV_PREVIEW, MOCK_FORMAT_PREVIEWS } from "@/lib/mockData";
+import { MOCK_CSV_PREVIEW } from "@/lib/mockData";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { renderWithRouter } from "@/test-utils/router";
 
@@ -45,7 +45,7 @@ describe("CsvImporter", () => {
     expect(screen.queryByText("Preview")).not.toBeInTheDocument();
   });
 
-  it("offers a matched format's account, then imports once it is confirmed", async () => {
+  it("reads a matched file with its format right away, showing its institution and account", async () => {
     await renderWithRouter(<CsvImporter />, {
       paths: ["/transactions"],
     });
@@ -53,15 +53,18 @@ describe("CsvImporter", () => {
     fireEvent.click(await screen.findByRole("radio", {
       name: "Format A",
     }));
-    for (const column of MOCK_FORMAT_PREVIEWS.a.columns) {
-      expect(screen.getByRole("columnheader", {
-        name: column,
-      })).toBeInTheDocument();
-    }
-    expect(importButton()).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", {
-      name: "Read as Everyday Checking CSV",
-    }));
+    // Mapped columns carry their type as a caption; arbitrary ones show only the header.
+    expect(screen.getByRole("columnheader", {
+      name: "Amount total",
+    })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", {
+      name: "Status",
+    })).toBeInTheDocument();
+    expect(screen.getByText("Maple Bank")).toBeInTheDocument();
+    expect(screen.getByText("Everyday Checking")).toBeInTheDocument();
+    expect(screen.queryByRole("button", {
+      name: /Read as/,
+    })).not.toBeInTheDocument();
     fireEvent.click(importButton());
     await waitFor(() => {
       expect(latestNotification()?.message).toBe("Imported 5 transactions");

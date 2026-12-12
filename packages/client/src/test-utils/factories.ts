@@ -44,10 +44,13 @@ export function makeCsvFormat(overrides: Partial<CsvFormat> = {}): CsvFormat {
   return {
     id: "csv-format-1",
     name: "Example format",
+    institution: "entity-1",
+    account: "account-1",
     columnMap: [
       {
         columnIndex: 0,
-        transactionCol: "date",
+        colType: "date",
+        colLabel: "Date",
       },
     ],
     ...overrides,

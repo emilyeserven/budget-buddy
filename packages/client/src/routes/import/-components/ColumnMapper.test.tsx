@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ColumnMapper } from "./ColumnMapper";
 
 import { MOCK_CSV_PREVIEW } from "@/lib/mockData";
+import { MOCK_IDS } from "@/lib/mockData/ids";
 import { useCsvFormatStore } from "@/stores/csvFormatStore";
 
 /** Open a Radix Select by its accessible name and pick an option. */
@@ -29,7 +30,7 @@ const saveButton = () =>
   });
 
 describe("ColumnMapper", () => {
-  it("can't save until a date and a total are mapped", () => {
+  it("can't save until a date, a total, and an account are chosen", () => {
     render(
       <ColumnMapper
         preview={MOCK_CSV_PREVIEW}
@@ -41,10 +42,13 @@ describe("ColumnMapper", () => {
     expect(saveButton()).toBeDisabled();
     expect(screen.getByText("Map a total column")).toBeInTheDocument();
     choose("Map column Amount", "total");
+    expect(saveButton()).toBeDisabled();
+    expect(screen.getByText("An account is required")).toBeInTheDocument();
+    choose("Account", "Rewards Card");
     expect(saveButton()).toBeEnabled();
   });
 
-  it("saves the mapped columns under the account's name by default", () => {
+  it("saves the mapped columns under the account's name, with its institution", () => {
     const onSaved = vi.fn();
     render(
       <ColumnMapper
@@ -54,20 +58,39 @@ describe("ColumnMapper", () => {
     );
     choose("Map column Date", "date");
     choose("Map column Amount", "total");
-    choose("Account (optional)", "Rewards Card");
+    choose("Account", "Rewards Card");
     fireEvent.click(saveButton());
 
     const saved = useCsvFormatStore.getState().formats.at(-1);
     expect(saved).toMatchObject({
       name: "Rewards Card",
+      account: MOCK_IDS.credit,
+      institution: MOCK_IDS.card,
       columnMap: [
         {
           columnIndex: 0,
-          transactionCol: "date",
+          colType: "date",
+          colLabel: "Date",
+        },
+        {
+          columnIndex: 1,
+          colType: "arbitrary",
+          colLabel: "Time",
         },
         {
           columnIndex: 2,
-          transactionCol: "total",
+          colType: "total",
+          colLabel: "Amount",
+        },
+        {
+          columnIndex: 3,
+          colType: "arbitrary",
+          colLabel: "Type",
+        },
+        {
+          columnIndex: 4,
+          colType: "arbitrary",
+          colLabel: "Description",
         },
       ],
     });

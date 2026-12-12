@@ -23,12 +23,13 @@ function scenarioPreview(scenario: MockFormatScenario | null, uploaded: CsvPrevi
 
 /**
  * Controller for {@link CsvImporter}: the uploaded file, the mocked format-detection outcome
- * (issue #15), the format the user confirmed or created, and the import itself.
+ * (issue #15), the format the file is read with (a matched one applies automatically; otherwise the
+ * one the user creates), and the import itself.
  */
 export function useCsvImport() {
   const [file, setFile] = useState<File | null>(null);
   const [scenario, setScenario] = useState<MockFormatScenario | null>(null);
-  const [confirmedFormat, setConfirmedFormat] = useState<CsvFormat | null>(null);
+  const [createdFormat, setCreatedFormat] = useState<CsvFormat | null>(null);
   const formats = useCsvFormatStore(state => state.formats);
   const preview = usePreviewCsv();
   const ingest = useIngestCsv();
@@ -37,13 +38,15 @@ export function useCsvImport() {
   const matchedFormat = scenario && scenario !== "none"
     ? formats.find(format => format.id === MOCK_SCENARIO_FORMAT_IDS[scenario])
     : undefined;
+  /** The format the file is read with: the matched one, else the one created for an unmatched file. */
+  const activeFormat = matchedFormat ?? (scenario === "none" ? createdFormat : null) ?? null;
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.files?.[0] ?? null;
     preview.reset();
     setFile(null);
     setScenario(null);
-    setConfirmedFormat(null);
+    setCreatedFormat(null);
     if (!selected) return;
     if (!isCsvFile(selected)) {
       notifyError(`"${selected.name}" is not a CSV file`);
@@ -56,14 +59,14 @@ export function useCsvImport() {
 
   const handleScenarioChange = (next: MockFormatScenario) => {
     setScenario(next);
-    setConfirmedFormat(null);
+    setCreatedFormat(null);
   };
 
   const handleImport = () => {
-    if (!file || !confirmedFormat) return;
+    if (!file || !activeFormat) return;
     ingest.mutate({
       file,
-      csvFormatId: confirmedFormat.id,
+      csvFormatId: activeFormat.id,
     }, {
       onSuccess: () => void navigate({
         to: "/transactions",
@@ -75,12 +78,11 @@ export function useCsvImport() {
     file,
     scenario,
     preview: file ? scenarioPreview(scenario, preview.data) : undefined,
-    matchedFormat,
-    confirmedFormat,
-    confirmFormat: setConfirmedFormat,
+    activeFormat,
+    setCreatedFormat,
     handleFileChange,
     handleScenarioChange,
     handleImport,
-    canImport: Boolean(confirmedFormat) && !ingest.isPending,
+    canImport: Boolean(activeFormat) && !ingest.isPending,
   };
 }

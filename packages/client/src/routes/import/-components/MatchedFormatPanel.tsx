@@ -1,54 +1,29 @@
-import type { CsvFormat } from "@app/types";
-
 import { CheckCircle2 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-
 interface MatchedFormatPanelProps {
-  format: CsvFormat;
-  /** The account or institution that exports this format, when known. */
-  sourceName?: string;
-  confirmed: boolean;
-  onConfirm: () => void;
+  /** Display name of the institution the assigned CSV format belongs to. */
+  institution?: string;
+  /** Display name of the account the assigned CSV format belongs to. */
+  account?: string;
 }
 
-/** Offers to read an upload with a known CSV format, or confirms the one it is being read with. */
+/**
+ * Where an upload's transactions will land, as determined by its CSV format (applied automatically,
+ * no confirmation): the format's institution and account. The format itself isn't shown.
+ */
 export function MatchedFormatPanel({
-  format,
-  sourceName,
-  confirmed,
-  onConfirm,
+  institution,
+  account,
 }: MatchedFormatPanelProps) {
   return (
-    <div
-      className="
-        flex flex-wrap items-center justify-between gap-3 rounded-md border p-4
-      "
-    >
-      <p className="text-sm">
-        {confirmed ? "Using the saved format" : "Matches the saved format"}
-        {" "}
-        <strong>{format.name}</strong>
-        {sourceName ? ` (${sourceName})` : null}
-        .
-      </p>
-      {confirmed
-        ? (
-          <span
-            className="flex items-center gap-1 text-sm text-muted-foreground"
-          >
-            <CheckCircle2 className="size-4" />
-            {`Reading as ${sourceName ?? format.name} CSV`}
-          </span>
-        )
-        : (
-          <Button
-            variant="secondary"
-            onClick={onConfirm}
-          >
-            {`Read as ${sourceName ?? format.name} CSV`}
-          </Button>
-        )}
+    <div className="flex items-start gap-2 rounded-md border p-4 text-sm">
+      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <dt className="text-muted-foreground">Institution</dt>
+        <dd>{institution ?? "Not set"}</dd>
+        <dt className="text-muted-foreground">Account</dt>
+        <dd>{account ?? "Not set"}</dd>
+      </dl>
     </div>
   );
 }
