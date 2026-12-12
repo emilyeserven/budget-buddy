@@ -1,4 +1,4 @@
-import type { Item } from "@app/types";
+import type { Item, Transaction, TransactionRow } from "@app/types";
 
 /**
  * Shared test factories. Construct full shared entity objects in tests, stories, and MSW mocks with
@@ -14,6 +14,28 @@ export function makeItem(overrides: Partial<Item> = {}): Item {
     description: null,
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+export function makeTransaction(overrides: Partial<Transaction> = {}): Transaction {
+  return {
+    id: "transaction-1",
+    name: "Example transaction",
+    date: "2026-01-01",
+    time: "12:00:00",
+    total: -10,
+    account: "account-1",
+    payee: "entity-1",
+    ...overrides,
+  };
+}
+
+export function makeTransactionRow(overrides: Partial<TransactionRow> = {}): TransactionRow {
+  return {
+    ...makeTransaction(),
+    accountName: "Example account",
+    payeeName: "Example payee",
     ...overrides,
   };
 }
