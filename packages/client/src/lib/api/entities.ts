@@ -1,6 +1,6 @@
 import type { Entity, EntityUpdate } from "@app/types";
 
-import { getEntities, updateEntities } from "@/lib/mockData/entityStore";
+import { getEntities, updateEntity } from "@/lib/mockData/entityStore";
 
 /**
  * Entities API — MOCKED (issue #18). Reads and writes the in-memory store in
@@ -9,5 +9,9 @@ import { getEntities, updateEntities } from "@/lib/mockData/entityStore";
  */
 export const entitiesApi = {
   list: async (): Promise<Entity[]> => getEntities(),
-  updateMany: async (updates: EntityUpdate[]): Promise<Entity[]> => updateEntities(updates),
+  update: async (update: EntityUpdate): Promise<Entity> => {
+    const entity = updateEntity(update);
+    if (!entity) throw new Error("Entity not found");
+    return entity;
+  },
 };

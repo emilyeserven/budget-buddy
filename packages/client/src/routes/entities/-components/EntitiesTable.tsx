@@ -1,71 +1,43 @@
-import { useMemo } from "react";
+import type { Entity } from "@app/types";
 
+import { useMemo, useState } from "react";
+
+import { EditEntityDialog } from "./EditEntityDialog";
 import { buildEntityColumns } from "./entityColumns";
-import { useEntitiesEditor } from "./useEntitiesEditor";
 
-import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
+import { useEntities } from "@/hooks/useEntities";
 
-/**
- * Every entity in one table. **Edit** makes the table inline-editable; changed cells are shaded
- * until **Save** commits them (or **Cancel** discards them). Data is MOCKED for now (issue #18).
- */
+const NO_ENTITIES: Entity[] = [];
+
+/** Every entity in one sortable table; click a row to edit it in a dialog. Data is MOCKED (issue #18). */
 export function EntitiesTable() {
-  const editor = useEntitiesEditor();
   const {
-    editing, entities, setField,
-  } = editor;
-  // Memoized: flexRender mounts each `cell` function as a component, so fresh column defs on every
-  // keystroke would remount the editors and drop focus.
-  const columns = useMemo(() => buildEntityColumns({
-    editing,
-    entities,
-    setField,
-  }), [editing, entities, setField]);
+    data: entities = NO_ENTITIES, isLoading,
+  } = useEntities();
+  const [selectedId, setSelectedId] = useState<string>();
+  const columns = useMemo(() => buildEntityColumns(entities), [entities]);
+  const selected = entities.find(entity => entity.id === selectedId);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Entities</h1>
-        {editor.editing
-          ? (
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={editor.cancel}
-              >
-                Cancel
-              </Button>
-              <Button
-                disabled={!editor.canSave}
-                onClick={editor.save}
-              >
-                {editor.changedCount > 0 ? `Save (${editor.changedCount})` : "Save"}
-              </Button>
-            </div>
-          )
-          : (
-            <Button
-              variant="outline"
-              disabled={editor.isLoading}
-              onClick={editor.startEditing}
-            >
-              Edit
-            </Button>
-          )}
-      </div>
-      {editor.isLoading
+      <h1 className="text-2xl font-semibold">Entities</h1>
+      {isLoading
         ? <p className="text-muted-foreground">Loading…</p>
         : (
           <DataTable
             columns={columns}
-            data={editor.rows}
+            data={entities}
             sortable
-            sortingLocked={editor.editing}
-            isCellHighlighted={editor.isDirty}
+            onRowClick={entity => setSelectedId(entity.id)}
             emptyMessage="No entities yet."
           />
         )}
+      <EditEntityDialog
+        entity={selected}
+        entities={entities}
+        onClose={() => setSelectedId(undefined)}
+      />
     </div>
   );
 }
