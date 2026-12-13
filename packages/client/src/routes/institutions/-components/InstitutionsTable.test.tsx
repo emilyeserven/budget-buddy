@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { InstitutionsTable } from "./InstitutionsTable";
 
@@ -8,11 +8,15 @@ import { updateEntity } from "@/lib/mockData/entityStore";
 import { MOCK_IDS } from "@/lib/mockData/ids";
 import { useCsvFormatStore } from "@/stores/csvFormatStore";
 import { makeCsvFormat } from "@/test-utils/factories";
+import { resetAllStores } from "@/test-utils/resetStores";
 import { renderWithRouter } from "@/test-utils/router";
 
 const INSTITUTION_COUNT = MOCK_ENTITIES.filter(entity => entity.type === "institution").length;
 
 describe("InstitutionsTable", () => {
+  // Tests below mutate the entity and CSV-format stores; start each one from the seed data.
+  beforeEach(resetAllStores);
+
   it("lists only institution-type entities with their accounts and CSV formats", async () => {
     await renderWithRouter(<InstitutionsTable />);
     expect(await screen.findByText("Maple Bank")).toBeInTheDocument();

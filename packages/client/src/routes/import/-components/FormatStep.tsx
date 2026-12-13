@@ -1,4 +1,4 @@
-import type { CsvFormat, CsvPreview } from "@app/types";
+import type { CsvFormat, CsvPreview, Entity } from "@app/types";
 
 import { ColumnMapper } from "./ColumnMapper";
 import { CsvPreviewTable } from "./CsvPreviewTable";
@@ -8,10 +8,19 @@ import { useNewCsvFormat } from "./useNewCsvFormat";
 import { formatSourceNames } from "../-utils/csvFormat";
 
 import { Button } from "@/components/ui/button";
+import { useEntities } from "@/hooks/useEntities";
 import { MOCK_ACCOUNTS, MOCK_ENTITIES } from "@/lib/mockData";
 
-/** The institution choices: entities of type `institution`, not every commercial merchant. */
-const INSTITUTIONS = MOCK_ENTITIES.filter(entity => entity.type === "institution");
+const NO_ENTITIES: Entity[] = [];
+
+/**
+ * The institution choices: the live entities of type `institution` (not every commercial merchant),
+ * plus the chosen one when it has another type — an account's auto-filled institution must still
+ * show as selected.
+ */
+function institutionOptions(entities: Entity[], chosen: string | undefined): Entity[] {
+  return entities.filter(entity => entity.type === "institution" || entity.id === chosen);
+}
 
 interface UnmatchedFormatStepProps {
   preview: CsvPreview;
@@ -26,6 +35,9 @@ function UnmatchedFormatStep({
   preview, onCreated,
 }: UnmatchedFormatStepProps) {
   const newFormat = useNewCsvFormat(preview.columns, onCreated);
+  const {
+    data: entities = NO_ENTITIES,
+  } = useEntities();
   return (
     <>
       <ColumnMapper
@@ -52,7 +64,7 @@ function UnmatchedFormatStep({
           label="Institution"
           placeholder="Choose an institution"
           value={newFormat.institution}
-          options={INSTITUTIONS}
+          options={institutionOptions(entities, newFormat.institution)}
           onChange={newFormat.setInstitution}
         />
       </div>
