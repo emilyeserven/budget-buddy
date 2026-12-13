@@ -8,12 +8,10 @@ import { useNewCsvFormat } from "./useNewCsvFormat";
 import { formatSourceNames } from "../-utils/csvFormat";
 
 import { Button } from "@/components/ui/button";
-import { MOCK_ACCOUNTS, MOCK_CSV_FORMATS, MOCK_ENTITIES } from "@/lib/mockData";
+import { MOCK_ACCOUNTS, MOCK_ENTITIES } from "@/lib/mockData";
 
-/** Entities that manage an account or own a CSV format — not every commercial merchant. */
-const INSTITUTIONS = MOCK_ENTITIES.filter(entity =>
-  MOCK_ACCOUNTS.some(account => account.institution === entity.id)
-  || MOCK_CSV_FORMATS.some(format => format.institution === entity.id));
+/** The institution choices: entities of type `institution`, not every commercial merchant. */
+const INSTITUTIONS = MOCK_ENTITIES.filter(entity => entity.type === "institution");
 
 interface UnmatchedFormatStepProps {
   preview: CsvPreview;

@@ -4,5 +4,6 @@ export * from "./accounts.js";
 export * from "./csvFormats.js";
 export * from "./entities.js";
 export * from "./errors.js";
+export * from "./institutions.js";
 export * from "./items.js";
 export * from "./transactions.js";

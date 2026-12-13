@@ -1,9 +1,10 @@
 /**
  * Entities — anyone a transaction can be charged by or split with (a merchant, a friend, a
- * household member). Also used as the institution that manages an account and an account's owner.
+ * household member), plus the banks and card issuers (type `institution`) that manage accounts.
+ * Also used as an account's owner.
  */
 
-export const ENTITY_TYPES = ["commercial", "friend", "household"] as const;
+export const ENTITY_TYPES = ["commercial", "friend", "household", "institution"] as const;
 export type EntityType = typeof ENTITY_TYPES[number];
 
 /** How an entity's transactions are split by default. `special` uses the `specialSplit*` fields. */
