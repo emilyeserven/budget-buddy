@@ -6,6 +6,7 @@ import { AccountsTable } from "./AccountsTable";
 import { MOCK_ACCOUNTS } from "@/lib/mockData";
 import { MOCK_IDS } from "@/lib/mockData/ids";
 import { useCsvFormatStore } from "@/stores/csvFormatStore";
+import { makeCsvFormat } from "@/test-utils/factories";
 import { renderWithRouter } from "@/test-utils/router";
 
 describe("AccountsTable", () => {
@@ -22,11 +23,11 @@ describe("AccountsTable", () => {
   });
 
   it("includes a CSV format created in the import flow", async () => {
-    useCsvFormatStore.getState().addFormat({
+    useCsvFormatStore.getState().addFormat(makeCsvFormat({
       name: "Rewards Card",
       institution: MOCK_IDS.card,
       account: MOCK_IDS.credit,
-    });
+    }));
     await renderWithRouter(<AccountsTable />);
     expect(await screen.findByText("Harbor Card export, Rewards Card")).toBeInTheDocument();
   });

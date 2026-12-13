@@ -11,17 +11,13 @@ import { useCsvFormatStore } from "@/stores/csvFormatStore";
  * this module changes when real endpoints land.
  */
 
-/** A format belongs to an account when the account points at it or it points at the account. */
-const exportsFormat = (account: Account, format: CsvFormat): boolean =>
-  format.id === account.csvFormat || format.account === account.id;
-
 /** Resolve an account's foreign keys into display names (server-side work once there's a server). */
 function toRow(account: Account, formats: CsvFormat[]): AccountRow {
   return {
     ...account,
     institutionName: getEntityName(account.institution) ?? "Unknown institution",
     ownerName: getEntityName(account.owner) ?? "Unknown owner",
-    csvFormatNames: formats.filter(format => exportsFormat(account, format)).map(format => format.name),
+    csvFormatNames: formats.filter(format => format.account === account.id).map(format => format.name),
   };
 }
 
