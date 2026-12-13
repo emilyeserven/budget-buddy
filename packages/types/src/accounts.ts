@@ -19,5 +19,6 @@ export interface Account {
 export interface AccountRow extends Account {
   institutionName: string;
   ownerName: string;
-  csvFormatName?: string;
+  /** Names of every CSV format this account exports, in format order. */
+  csvFormatNames: string[];
 }

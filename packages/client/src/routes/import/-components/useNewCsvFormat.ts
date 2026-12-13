@@ -2,8 +2,11 @@ import type { CsvColumnType, CsvFormat } from "@app/types";
 
 import { useState } from "react";
 
+import { useQueryClient } from "@tanstack/react-query";
+
 import { ARBITRARY_COLUMN, buildColumnMap, columnMapProblem, defaultFormatName } from "../-utils/csvFormat";
 
+import { ACCOUNTS_QUERY_KEY } from "@/constants/queryKeys";
 import { MOCK_ACCOUNTS, MOCK_ENTITIES } from "@/lib/mockData";
 import { notifySuccess } from "@/lib/notifications";
 import { useCsvFormatStore } from "@/stores/csvFormatStore";
@@ -25,6 +28,7 @@ export function useNewCsvFormat(headers: string[], onSaved: (format: CsvFormat) 
   const [institution, setInstitution] = useState<string | undefined>();
   const [account, setAccount] = useState<string | undefined>();
   const addFormat = useCsvFormatStore(state => state.addFormat);
+  const queryClient = useQueryClient();
 
   const problem = columnMapProblem(selections) ?? sourceProblem(institution, account);
 
@@ -49,6 +53,10 @@ export function useNewCsvFormat(headers: string[], onSaved: (format: CsvFormat) 
       name,
       ...source,
       columnMap: buildColumnMap(selections, headers),
+    });
+    // The Accounts list embeds format names.
+    void queryClient.invalidateQueries({
+      queryKey: ACCOUNTS_QUERY_KEY,
     });
     notifySuccess(`Saved CSV format for ${name}`);
     onSaved(created);

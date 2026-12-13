@@ -24,8 +24,8 @@ export const ACCOUNT_COLUMNS: ColumnDef<AccountRow>[] = [
   },
   {
     id: "csvFormat",
-    header: "CSV format",
-    accessorFn: account => account.csvFormatName ?? "",
+    header: "CSV formats",
+    accessorFn: account => account.csvFormatNames.join(", "),
     meta: {
       fill: true,
     },

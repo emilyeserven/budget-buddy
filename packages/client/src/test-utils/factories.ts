@@ -82,6 +82,7 @@ export function makeAccountRow(overrides: Partial<AccountRow> = {}): AccountRow 
     ...makeAccount(),
     institutionName: "Example institution",
     ownerName: "Example owner",
+    csvFormatNames: [],
     ...overrides,
   };
 }
