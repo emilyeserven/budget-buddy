@@ -40,8 +40,6 @@ interface DataTableProps<T> {
   data: T[];
   /** Enables column sorting via header clicks. */
   sortable?: boolean;
-  /** Keeps the current sort applied but ignores header clicks (e.g. while rows are being edited). */
-  sortingLocked?: boolean;
   /** Enables drag-to-resize column handles. */
   resizable?: boolean;
   /** Controlled column sizing state (for persistence); falls back to local state when omitted. */
@@ -53,8 +51,6 @@ interface DataTableProps<T> {
   /** Row click handler (skipped when the click originated inside an interactive element). */
   onRowClick?: (row: T, event: MouseEvent) => void;
   emptyMessage?: string;
-  /** Marks a cell as highlighted (shaded + `data-highlighted`), e.g. an unsaved edit. */
-  isCellHighlighted?: (row: T, columnId: string) => boolean;
 }
 
 /** True when the click landed on (or inside) a button, link, input, or marked control. */
@@ -65,8 +61,6 @@ function isInteractiveTarget(el: HTMLElement | null): boolean {
     ),
   );
 }
-
-const HIGHLIGHTED_CELL_CLASS = "bg-amber-100 dark:bg-amber-900/30";
 
 const SORT_INDICATOR: Record<string, string> = {
   asc: " ↑",
@@ -84,14 +78,12 @@ export function DataTable<T>({
   columns,
   data,
   sortable = false,
-  sortingLocked = false,
   resizable = false,
   columnSizing: externalColumnSizing,
   onColumnSizingChange: externalOnColumnSizingChange,
   getSubRows,
   onRowClick,
   emptyMessage,
-  isCellHighlighted,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [localColumnSizing, setLocalColumnSizing] = useState<ColumnSizingState>({});
@@ -157,7 +149,7 @@ export function DataTable<T>({
           {table.getHeaderGroups().map(headerGroup => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
-                const canSort = sortable && !sortingLocked && header.column.getCanSort();
+                const canSort = sortable && header.column.getCanSort();
                 const isFill = header.column.columnDef.meta?.fill;
                 const canResize = resizable && !isFill && header.column.getCanResize();
                 return (
@@ -223,27 +215,22 @@ export function DataTable<T>({
                   }
                   : undefined}
               >
-                {row.getVisibleCells().map((cell) => {
-                  const highlighted = isCellHighlighted?.(row.original, cell.column.id) ?? false;
-                  return (
-                    <TableCell
-                      key={cell.id}
-                      data-highlighted={highlighted || undefined}
-                      className={highlighted ? HIGHLIGHTED_CELL_CLASS : undefined}
-                      style={resizable && !cell.column.columnDef.meta?.fill
+                {row.getVisibleCells().map(cell => (
+                  <TableCell
+                    key={cell.id}
+                    style={resizable && !cell.column.columnDef.meta?.fill
+                      ? {
+                        width: cell.column.getSize(),
+                      }
+                      : cell.column.columnDef.meta?.fill
                         ? {
-                          width: cell.column.getSize(),
+                          minWidth: cell.column.getSize(),
                         }
-                        : cell.column.columnDef.meta?.fill
-                          ? {
-                            minWidth: cell.column.getSize(),
-                          }
-                          : undefined}
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  );
-                })}
+                        : undefined}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
               </TableRow>
             ))}
         </TableBody>
