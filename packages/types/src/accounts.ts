@@ -14,3 +14,10 @@ export interface Account {
   /** Entity id of the primary owner. */
   owner: string;
 }
+
+/** An account with its foreign keys resolved to display names, ready to render in a table. */
+export interface AccountRow extends Account {
+  institutionName: string;
+  ownerName: string;
+  csvFormatName?: string;
+}

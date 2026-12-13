@@ -1,4 +1,4 @@
-import type { Account, CsvFormat, Entity, Item, Transaction, TransactionRow } from "@app/types";
+import type { Account, AccountRow, CsvFormat, Entity, Item, Transaction, TransactionRow } from "@app/types";
 
 /**
  * Shared test factories. Construct full shared entity objects in tests, stories, and MSW mocks with
@@ -73,6 +73,15 @@ export function makeAccount(overrides: Partial<Account> = {}): Account {
     institution: "entity-1",
     type: "checking",
     owner: "entity-2",
+    ...overrides,
+  };
+}
+
+export function makeAccountRow(overrides: Partial<AccountRow> = {}): AccountRow {
+  return {
+    ...makeAccount(),
+    institutionName: "Example institution",
+    ownerName: "Example owner",
     ...overrides,
   };
 }
