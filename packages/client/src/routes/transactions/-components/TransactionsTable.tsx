@@ -3,11 +3,12 @@ import type { ColumnDef } from "@tanstack/react-table";
 
 import { Link } from "@tanstack/react-router";
 
-import { formatCurrency, formatSplit } from "../-utils/format";
+import { formatSplit } from "../-utils/format";
 
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { useTransactions } from "@/hooks/useTransactions";
+import { formatCurrency } from "@/lib/format";
 
 const COLUMNS: ColumnDef<TransactionRow>[] = [
   {

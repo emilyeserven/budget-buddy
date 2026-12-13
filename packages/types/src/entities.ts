@@ -26,3 +26,6 @@ export interface Entity {
   /** Transaction ids this entity has charged. */
   entries?: string[];
 }
+
+/** A partial edit of one entity, keyed by id. `entries` is derived and never edited directly. */
+export type EntityUpdate = Pick<Entity, "id"> & Partial<Omit<Entity, "id" | "entries">>;

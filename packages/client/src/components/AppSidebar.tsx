@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { Link } from "@tanstack/react-router";
-import { Home, List, Receipt, Upload } from "lucide-react";
+import { Home, List, Receipt, Upload, Users } from "lucide-react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -34,6 +34,11 @@ const NAV_ITEMS: NavItem[] = [
     icon: Receipt,
   },
   {
+    to: "/entities",
+    label: "Entities",
+    icon: Users,
+  },
+  {
     to: "/import",
     label: "Import",
     icon: Upload,
@@ -48,7 +53,9 @@ const NAV_ITEMS: NavItem[] = [
 export function AppSidebar() {
   return (
     <Sidebar>
-      <SidebarHeader className="px-4 py-3 text-lg font-semibold">App</SidebarHeader>
+      <SidebarHeader className="px-4 py-3 text-lg font-semibold">
+        App
+      </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>

@@ -1,6 +1,7 @@
 import type { CsvIngestResult, CsvPreview, Entity, Transaction, TransactionRow } from "@app/types";
 
-import { MOCK_ACCOUNTS, MOCK_CSV_PREVIEW, MOCK_ENTITIES, MOCK_TRANSACTIONS } from "@/lib/mockData";
+import { MOCK_ACCOUNTS, MOCK_CSV_PREVIEW, MOCK_TRANSACTIONS } from "@/lib/mockData";
+import { getEntities } from "@/lib/mockData/entityStore";
 
 /**
  * Transactions + CSV import API — MOCKED (issue #1). Every call resolves static dummy data from
@@ -9,7 +10,7 @@ import { MOCK_ACCOUNTS, MOCK_CSV_PREVIEW, MOCK_ENTITIES, MOCK_TRANSACTIONS } fro
  */
 
 const entityName = (id: string | undefined): string | undefined =>
-  MOCK_ENTITIES.find((entity: Entity) => entity.id === id)?.name;
+  getEntities().find((entity: Entity) => entity.id === id)?.name;
 
 /** Resolve a transaction's foreign keys into display names (server-side work once there's a server). */
 function toRow(transaction: Transaction): TransactionRow {

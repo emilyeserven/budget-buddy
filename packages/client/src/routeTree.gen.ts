@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as TransactionsIndexRouteImport } from './routes/transactions/index'
 import { Route as ItemsIndexRouteImport } from './routes/items/index'
 import { Route as ImportIndexRouteImport } from './routes/import/index'
+import { Route as EntitiesIndexRouteImport } from './routes/entities/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,15 +35,22 @@ const ImportIndexRoute = ImportIndexRouteImport.update({
   path: '/import/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntitiesIndexRoute = EntitiesIndexRouteImport.update({
+  id: '/entities/',
+  path: '/entities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/entities/': typeof EntitiesIndexRoute
   '/import/': typeof ImportIndexRoute
   '/items/': typeof ItemsIndexRoute
   '/transactions/': typeof TransactionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/entities': typeof EntitiesIndexRoute
   '/import': typeof ImportIndexRoute
   '/items': typeof ItemsIndexRoute
   '/transactions': typeof TransactionsIndexRoute
@@ -50,20 +58,28 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/entities/': typeof EntitiesIndexRoute
   '/import/': typeof ImportIndexRoute
   '/items/': typeof ItemsIndexRoute
   '/transactions/': typeof TransactionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/import/' | '/items/' | '/transactions/'
+  fullPaths: '/' | '/entities/' | '/import/' | '/items/' | '/transactions/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/import' | '/items' | '/transactions'
-  id: '__root__' | '/' | '/import/' | '/items/' | '/transactions/'
+  to: '/' | '/entities' | '/import' | '/items' | '/transactions'
+  id:
+    | '__root__'
+    | '/'
+    | '/entities/'
+    | '/import/'
+    | '/items/'
+    | '/transactions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EntitiesIndexRoute: typeof EntitiesIndexRoute
   ImportIndexRoute: typeof ImportIndexRoute
   ItemsIndexRoute: typeof ItemsIndexRoute
   TransactionsIndexRoute: typeof TransactionsIndexRoute
@@ -99,11 +115,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImportIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entities/': {
+      id: '/entities/'
+      path: '/entities'
+      fullPath: '/entities/'
+      preLoaderRoute: typeof EntitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EntitiesIndexRoute: EntitiesIndexRoute,
   ImportIndexRoute: ImportIndexRoute,
   ItemsIndexRoute: ItemsIndexRoute,
   TransactionsIndexRoute: TransactionsIndexRoute,
