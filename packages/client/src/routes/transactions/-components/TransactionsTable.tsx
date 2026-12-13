@@ -1,8 +1,12 @@
 import type { TransactionRow } from "@app/types";
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { useMemo, useState } from "react";
+
 import { Link } from "@tanstack/react-router";
 
+import { TransactionFilterBar } from "./TransactionFilterBar";
+import { NO_TRANSACTION_FILTERS, filterTransactions, isTransactionFiltered } from "../-utils/filterTransactions";
 import { formatSplit } from "../-utils/format";
 
 import { Button } from "@/components/ui/button";
@@ -58,11 +62,18 @@ const COLUMNS: ColumnDef<TransactionRow>[] = [
   },
 ];
 
-/** Every ingested transaction in one sortable table. Data is MOCKED for now (issue #1). */
+const NO_TRANSACTIONS: TransactionRow[] = [];
+
+/**
+ * Every ingested transaction in one sortable table, filterable by payee and account. Data is MOCKED
+ * for now (issue #1).
+ */
 export function TransactionsTable() {
   const {
-    data: transactions, isLoading,
+    data: transactions = NO_TRANSACTIONS, isLoading,
   } = useTransactions();
+  const [filters, setFilters] = useState(NO_TRANSACTION_FILTERS);
+  const visible = useMemo(() => filterTransactions(transactions, filters), [transactions, filters]);
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
@@ -77,12 +88,19 @@ export function TransactionsTable() {
       {isLoading
         ? <p className="text-muted-foreground">Loading…</p>
         : (
-          <DataTable
-            columns={COLUMNS}
-            data={transactions ?? []}
-            sortable
-            emptyMessage="No transactions yet."
-          />
+          <>
+            <TransactionFilterBar
+              transactions={transactions}
+              filters={filters}
+              onChange={setFilters}
+            />
+            <DataTable
+              columns={COLUMNS}
+              data={visible}
+              sortable
+              emptyMessage={isTransactionFiltered(filters) ? "No transactions match these filters." : "No transactions yet."}
+            />
+          </>
         )}
     </div>
   );

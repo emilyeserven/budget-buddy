@@ -83,4 +83,21 @@ describe("EntitiesTable", () => {
     expect(screen.getByText("Corner Cafe")).toBeInTheDocument();
     expect(screen.queryByText("Corner Coffee")).not.toBeInTheDocument();
   });
+
+  it("filters by type and clears the filter", async () => {
+    await renderWithRouter(<EntitiesTable />);
+    await screen.findByText("Corner Cafe");
+    fireEvent.click(screen.getByRole("combobox", {
+      name: "Type filter",
+    }));
+    fireEvent.click(within(screen.getByRole("listbox")).getByText("Household"));
+    const households = MOCK_ENTITIES.filter(entity => entity.type === "household").length;
+    expect(screen.getAllByRole("row")).toHaveLength(households + 1);
+    expect(screen.queryByText("Corner Cafe")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", {
+      name: "Clear",
+    }));
+    expect(screen.getAllByRole("row")).toHaveLength(MOCK_ENTITIES.length + 1);
+  });
 });
