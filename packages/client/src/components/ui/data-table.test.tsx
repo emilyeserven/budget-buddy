@@ -67,6 +67,18 @@ describe("DataTable", () => {
     expect(screen.getByText("Nothing here")).toBeInTheDocument();
   });
 
+  it("marks only the cells isCellHighlighted selects", () => {
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        isCellHighlighted={(row, columnId) => row.id === "2" && columnId === "name"}
+      />,
+    );
+    expect(screen.getByText("Beta").closest("td")).toHaveAttribute("data-highlighted");
+    expect(screen.getByText("Alpha").closest("td")).not.toHaveAttribute("data-highlighted");
+  });
+
   it("fires onRowClick for a click on a plain cell", () => {
     const onRowClick = vi.fn();
     render(
