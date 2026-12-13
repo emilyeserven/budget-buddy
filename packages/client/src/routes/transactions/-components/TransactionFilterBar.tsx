@@ -20,6 +20,7 @@ interface TransactionFilterBarProps {
 export function TransactionFilterBar({
   transactions, filters, onChange,
 }: TransactionFilterBarProps) {
+  // Options come from the loaded (mocked) rows; a real endpoint should return them render-ready.
   const payeeOptions = useMemo(
     () => optionsFrom(transactions, row => row.payee, row => row.payeeName),
     [transactions],

@@ -50,7 +50,7 @@ export function EntitiesTable() {
                 label="Type"
                 options={TYPE_OPTIONS}
                 selected={types}
-                onChange={selected => setTypes(selected as EntityType[])}
+                onChange={setTypes}
               />
             </FilterBar>
             <DataTable

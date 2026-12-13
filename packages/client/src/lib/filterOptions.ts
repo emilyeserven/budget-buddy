@@ -1,6 +1,6 @@
 /** One choice in a filter combobox: the value matched against rows, and its display label. */
-export interface FilterOption {
-  value: string;
+export interface FilterOption<T extends string = string> {
+  value: T;
   label: string;
 }
 

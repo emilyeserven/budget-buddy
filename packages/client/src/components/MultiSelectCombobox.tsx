@@ -14,22 +14,26 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-interface MultiSelectComboboxProps {
+interface MultiSelectComboboxProps<T extends string> {
   /** Names the filter; the trigger reads "Label" or "Label (n)" once values are picked. */
   label: string;
-  options: FilterOption[];
-  selected: string[];
-  onChange: (selected: string[]) => void;
+  options: FilterOption<T>[];
+  selected: T[];
+  onChange: (selected: T[]) => void;
 }
+
+/** Match the search against option labels only (passed as `keywords`), never the hidden id `value`. */
+const matchLabel = (_value: string, search: string, keywords: string[] = []): number =>
+  keywords.some(keyword => keyword.toLowerCase().includes(search.trim().toLowerCase())) ? 1 : 0;
 
 /**
  * A searchable multi-select: a trigger button opening a checklist of options. Picking an option
  * toggles it and keeps the list open so several can be picked in a row.
  */
-export function MultiSelectCombobox({
+export function MultiSelectCombobox<T extends string>({
   label, options, selected, onChange,
-}: MultiSelectComboboxProps) {
-  const toggle = (value: string) =>
+}: MultiSelectComboboxProps<T>) {
+  const toggle = (value: T) =>
     onChange(selected.includes(value) ? selected.filter(entry => entry !== value) : [...selected, value]);
 
   return (
@@ -50,7 +54,7 @@ export function MultiSelectCombobox({
         className="w-60 p-0"
         align="start"
       >
-        <Command>
+        <Command filter={matchLabel}>
           <CommandInput placeholder={`Search ${label.toLowerCase()}…`} />
           <CommandList>
             <CommandEmpty>No matches.</CommandEmpty>
@@ -60,10 +64,11 @@ export function MultiSelectCombobox({
                 return (
                   <CommandItem
                     key={option.value}
-                    // cmdk searches `value` + `keywords`; ids keep same-named options distinct.
+                    // Ids keep same-named options distinct; `matchLabel` searches only the label.
                     value={option.value}
                     keywords={[option.label]}
-                    data-checked={isSelected || undefined}
+                    // cmdk's aria-selected tracks the highlighted item; aria-checked marks the picked ones.
+                    aria-checked={isSelected}
                     onSelect={() => toggle(option.value)}
                   >
                     <CheckIcon className={cn(!isSelected && "invisible")} />
