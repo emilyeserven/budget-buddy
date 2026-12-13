@@ -6,6 +6,7 @@ export const ENTITY_TYPE_LABELS: Record<EntityType, string> = {
   commercial: "Commercial",
   friend: "Friend",
   household: "Household",
+  institution: "Institution",
 };
 
 export const DEFAULT_SPLIT_LABELS: Record<DefaultSplit, string> = {

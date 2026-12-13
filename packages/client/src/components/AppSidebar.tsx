@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { Link } from "@tanstack/react-router";
-import { Home, Landmark, List, Receipt, Upload, Users } from "lucide-react";
+import { Building2, Home, Landmark, List, Receipt, Upload, Users } from "lucide-react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -42,6 +42,11 @@ const NAV_ITEMS: NavItem[] = [
     to: "/accounts",
     label: "Accounts",
     icon: Landmark,
+  },
+  {
+    to: "/institutions",
+    label: "Institutions",
+    icon: Building2,
   },
   {
     to: "/import",

@@ -12,3 +12,5 @@ export const TRANSACTIONS_QUERY_KEY = ["transactions"] as const;
 export const ENTITIES_QUERY_KEY = ["entities"] as const;
 
 export const ACCOUNTS_QUERY_KEY = ["accounts"] as const;
+
+export const INSTITUTIONS_QUERY_KEY = ["institutions"] as const;

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TransactionsIndexRouteImport } from './routes/transactions/index'
 import { Route as ItemsIndexRouteImport } from './routes/items/index'
+import { Route as InstitutionsIndexRouteImport } from './routes/institutions/index'
 import { Route as ImportIndexRouteImport } from './routes/import/index'
 import { Route as EntitiesIndexRouteImport } from './routes/entities/index'
 import { Route as AccountsIndexRouteImport } from './routes/accounts/index'
@@ -29,6 +30,11 @@ const TransactionsIndexRoute = TransactionsIndexRouteImport.update({
 const ItemsIndexRoute = ItemsIndexRouteImport.update({
   id: '/items/',
   path: '/items/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstitutionsIndexRoute = InstitutionsIndexRouteImport.update({
+  id: '/institutions/',
+  path: '/institutions/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImportIndexRoute = ImportIndexRouteImport.update({
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/accounts/': typeof AccountsIndexRoute
   '/entities/': typeof EntitiesIndexRoute
   '/import/': typeof ImportIndexRoute
+  '/institutions/': typeof InstitutionsIndexRoute
   '/items/': typeof ItemsIndexRoute
   '/transactions/': typeof TransactionsIndexRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/accounts': typeof AccountsIndexRoute
   '/entities': typeof EntitiesIndexRoute
   '/import': typeof ImportIndexRoute
+  '/institutions': typeof InstitutionsIndexRoute
   '/items': typeof ItemsIndexRoute
   '/transactions': typeof TransactionsIndexRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/accounts/': typeof AccountsIndexRoute
   '/entities/': typeof EntitiesIndexRoute
   '/import/': typeof ImportIndexRoute
+  '/institutions/': typeof InstitutionsIndexRoute
   '/items/': typeof ItemsIndexRoute
   '/transactions/': typeof TransactionsIndexRoute
 }
@@ -79,16 +88,25 @@ export interface FileRouteTypes {
     | '/accounts/'
     | '/entities/'
     | '/import/'
+    | '/institutions/'
     | '/items/'
     | '/transactions/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/accounts' | '/entities' | '/import' | '/items' | '/transactions'
+  to:
+    | '/'
+    | '/accounts'
+    | '/entities'
+    | '/import'
+    | '/institutions'
+    | '/items'
+    | '/transactions'
   id:
     | '__root__'
     | '/'
     | '/accounts/'
     | '/entities/'
     | '/import/'
+    | '/institutions/'
     | '/items/'
     | '/transactions/'
   fileRoutesById: FileRoutesById
@@ -98,6 +116,7 @@ export interface RootRouteChildren {
   AccountsIndexRoute: typeof AccountsIndexRoute
   EntitiesIndexRoute: typeof EntitiesIndexRoute
   ImportIndexRoute: typeof ImportIndexRoute
+  InstitutionsIndexRoute: typeof InstitutionsIndexRoute
   ItemsIndexRoute: typeof ItemsIndexRoute
   TransactionsIndexRoute: typeof TransactionsIndexRoute
 }
@@ -123,6 +142,13 @@ declare module '@tanstack/react-router' {
       path: '/items'
       fullPath: '/items/'
       preLoaderRoute: typeof ItemsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institutions/': {
+      id: '/institutions/'
+      path: '/institutions'
+      fullPath: '/institutions/'
+      preLoaderRoute: typeof InstitutionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/import/': {
@@ -154,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountsIndexRoute: AccountsIndexRoute,
   EntitiesIndexRoute: EntitiesIndexRoute,
   ImportIndexRoute: ImportIndexRoute,
+  InstitutionsIndexRoute: InstitutionsIndexRoute,
   ItemsIndexRoute: ItemsIndexRoute,
   TransactionsIndexRoute: TransactionsIndexRoute,
 }

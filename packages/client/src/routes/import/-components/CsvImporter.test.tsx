@@ -126,9 +126,10 @@ describe("CsvImporter", () => {
     choose("Map column Date", "date");
     choose("Map column Amount", "total");
     choose("Account", "Rewards Card");
-    expect(screen.getByRole("combobox", {
+    // The institution options come from the (async) entities query.
+    await waitFor(() => expect(screen.getByRole("combobox", {
       name: "Institution",
-    })).toHaveTextContent("Harbor Card Co.");
+    })).toHaveTextContent("Harbor Card Co."));
     fireEvent.click(saveButton());
 
     expect(useCsvFormatStore.getState().formats.at(-1)).toMatchObject({

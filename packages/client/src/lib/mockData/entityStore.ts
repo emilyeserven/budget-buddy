@@ -4,8 +4,9 @@ import { MOCK_ENTITIES } from "./entities";
 
 /**
  * In-memory, mutable copy of {@link MOCK_ENTITIES} — the mock "database" behind
- * `lib/api/entities.ts` (issue #18). `lib/api/transactions.ts` and `lib/api/accounts.ts` read it
- * too, so a saved rename shows up on those lists. Resets on page reload; tests reset it via `resetEntityStore`.
+ * `lib/api/entities.ts` (issue #18). `lib/api/transactions.ts`, `lib/api/accounts.ts` and
+ * `lib/api/institutions.ts` read it too, so a saved rename (or, for institutions, a type change)
+ * shows up on those lists. Resets on page reload; tests reset it via `resetEntityStore`.
  */
 let entities: Entity[] = structuredClone(MOCK_ENTITIES);
 

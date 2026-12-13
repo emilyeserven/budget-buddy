@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { ARBITRARY_COLUMN, buildColumnMap, columnMapProblem, defaultFormatName } from "../-utils/csvFormat";
 
-import { ACCOUNTS_QUERY_KEY } from "@/constants/queryKeys";
+import { ACCOUNTS_QUERY_KEY, INSTITUTIONS_QUERY_KEY } from "@/constants/queryKeys";
 import { MOCK_ACCOUNTS, MOCK_ENTITIES } from "@/lib/mockData";
 import { notifySuccess } from "@/lib/notifications";
 import { useCsvFormatStore } from "@/stores/csvFormatStore";
@@ -54,9 +54,12 @@ export function useNewCsvFormat(headers: string[], onSaved: (format: CsvFormat) 
       ...source,
       columnMap: buildColumnMap(selections, headers),
     });
-    // The Accounts list embeds format names.
+    // The Accounts and Institutions lists embed format names.
     void queryClient.invalidateQueries({
       queryKey: ACCOUNTS_QUERY_KEY,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: INSTITUTIONS_QUERY_KEY,
     });
     notifySuccess(`Saved CSV format for ${name}`);
     onSaved(created);
