@@ -1,11 +1,11 @@
-import type { Account, AccountRow, CsvFormat } from "@app/types";
+import type { Account, AccountRow, AccountUpdate, CsvFormat } from "@app/types";
 
-import { MOCK_ACCOUNTS } from "@/lib/mockData";
+import { getAccounts, updateAccount } from "@/lib/mockData/accountStore";
 import { getEntityName } from "@/lib/mockData/entityStore";
 import { useCsvFormatStore } from "@/stores/csvFormatStore";
 
 /**
- * Accounts API — MOCKED. Resolves the static accounts in `lib/mockData/accounts.ts`, reading entity
+ * Accounts API — MOCKED. Reads and writes the in-memory store in `lib/mockData/accountStore.ts`, reading entity
  * names from the in-memory entity store and formats from `useCsvFormatStore`, so renames and formats
  * created in the import flow show up. The function signatures mirror the eventual server API so only
  * this module changes when real endpoints land.
@@ -26,6 +26,11 @@ export const accountsApi = {
     const {
       formats,
     } = useCsvFormatStore.getState();
-    return MOCK_ACCOUNTS.map(account => toRow(account, formats));
+    return getAccounts().map(account => toRow(account, formats));
+  },
+  update: async (update: AccountUpdate): Promise<Account> => {
+    const account = updateAccount(update);
+    if (!account) throw new Error("Account not found");
+    return account;
   },
 };

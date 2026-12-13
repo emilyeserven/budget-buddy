@@ -1,3 +1,4 @@
+import type { SelectOption } from "@/lib/selectOptions";
 import type { ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -7,11 +8,6 @@ import { cn } from "@/lib/utils";
 
 /** Select value standing in for "no value" — Radix Select items can't use an empty string. */
 export const NONE_VALUE = "__none__";
-
-export interface SelectOption {
-  value: string;
-  label: string;
-}
 
 interface FieldShellProps {
   id: string;

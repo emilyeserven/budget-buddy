@@ -18,6 +18,9 @@ export interface Account {
   owner: string;
 }
 
+/** A partial edit of one account, keyed by id. */
+export type AccountUpdate = Pick<Account, "id"> & Partial<Omit<Account, "id">>;
+
 /** An account with its foreign keys resolved to display names, ready to render in a table. */
 export interface AccountRow extends Account {
   institutionName: string;

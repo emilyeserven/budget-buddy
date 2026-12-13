@@ -1,6 +1,7 @@
 import type { CsvIngestResult, CsvPreview, Transaction, TransactionRow } from "@app/types";
 
-import { MOCK_ACCOUNTS, MOCK_CSV_PREVIEW, MOCK_TRANSACTIONS } from "@/lib/mockData";
+import { MOCK_CSV_PREVIEW, MOCK_TRANSACTIONS } from "@/lib/mockData";
+import { getAccounts } from "@/lib/mockData/accountStore";
 import { getEntityName } from "@/lib/mockData/entityStore";
 
 /**
@@ -13,7 +14,7 @@ import { getEntityName } from "@/lib/mockData/entityStore";
 function toRow(transaction: Transaction): TransactionRow {
   return {
     ...transaction,
-    accountName: MOCK_ACCOUNTS.find(account => account.id === transaction.account)?.name ?? "Unknown account",
+    accountName: getAccounts().find(account => account.id === transaction.account)?.name ?? "Unknown account",
     payeeName: getEntityName(transaction.payee) ?? "Unknown payee",
     splitterName: getEntityName(transaction.splitter),
   };
