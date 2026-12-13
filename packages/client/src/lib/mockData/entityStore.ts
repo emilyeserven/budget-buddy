@@ -26,14 +26,10 @@ function applyUpdate(entity: Entity, update: EntityUpdate): Entity {
   return merged;
 }
 
-/** Apply partial updates by id (unknown ids are ignored) and return the new entity list. */
-export function updateEntities(updates: EntityUpdate[]): Entity[] {
-  const byId = new Map(updates.map(update => [update.id, update]));
-  entities = entities.map((entity) => {
-    const update = byId.get(entity.id);
-    return update ? applyUpdate(entity, update) : entity;
-  });
-  return entities;
+/** Apply a partial update to one entity (an unknown id changes nothing) and return it. */
+export function updateEntity(update: EntityUpdate): Entity | undefined {
+  entities = entities.map(entity => (entity.id === update.id ? applyUpdate(entity, update) : entity));
+  return entities.find(entity => entity.id === update.id);
 }
 
 /** Restore the seed data (test fresh-world reset). */

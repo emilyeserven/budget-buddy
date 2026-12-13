@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { EntitiesTable } from "./EntitiesTable";
@@ -7,15 +7,23 @@ import { MOCK_ENTITIES } from "@/lib/mockData";
 import { getEntities, resetEntityStore } from "@/lib/mockData/entityStore";
 import { renderWithRouter } from "@/test-utils/router";
 
-async function renderAndEdit() {
+/** Render the table, open "Corner Cafe" by clicking its row, and return the dialog. */
+async function openCornerCafe() {
   await renderWithRouter(<EntitiesTable />);
-  await screen.findByText("Corner Cafe");
-  fireEvent.click(screen.getByRole("button", {
-    name: "Edit",
-  }));
-  return screen.getByRole("textbox", {
-    name: "Name for Corner Cafe",
+  fireEvent.click(await screen.findByText("Corner Cafe"));
+  return screen.findByRole("dialog", {
+    name: "Edit Corner Cafe",
   });
+}
+
+function renameTo(dialog: HTMLElement, value: string) {
+  const input = within(dialog).getByLabelText("Name");
+  fireEvent.change(input, {
+    target: {
+      value,
+    },
+  });
+  return input;
 }
 
 describe("EntitiesTable", () => {
@@ -30,93 +38,48 @@ describe("EntitiesTable", () => {
     expect(screen.getByText("$5.00")).toBeInTheDocument();
   });
 
-  it("shades a changed cell and un-shades it when reverted", async () => {
-    const input = await renderAndEdit();
-    fireEvent.change(input, {
-      target: {
-        value: "Corner Coffee",
-      },
-    });
-    expect(input.closest("td")).toHaveAttribute("data-highlighted");
-    expect(screen.getByRole("button", {
-      name: "Save (1)",
-    })).toBeEnabled();
-
-    fireEvent.change(input, {
-      target: {
-        value: "Corner Cafe",
-      },
-    });
-    expect(input.closest("td")).not.toHaveAttribute("data-highlighted");
-    expect(screen.getByRole("button", {
+  it("shades a changed field and un-shades it when reverted", async () => {
+    const dialog = await openCornerCafe();
+    const save = within(dialog).getByRole("button", {
       name: "Save",
-    })).toBeDisabled();
+    });
+    expect(save).toBeDisabled();
+
+    const input = renameTo(dialog, "Corner Coffee");
+    expect(input.closest("[data-changed]")).not.toBeNull();
+    expect(save).toBeEnabled();
+
+    renameTo(dialog, "Corner Cafe");
+    expect(input.closest("[data-changed]")).toBeNull();
+    expect(save).toBeDisabled();
   });
 
-  it("saves edits into the entity list and leaves edit mode", async () => {
-    const input = await renderAndEdit();
-    fireEvent.change(input, {
-      target: {
-        value: "Corner Coffee",
-      },
-    });
-    fireEvent.click(screen.getByRole("button", {
-      name: "Save (1)",
+  it("saves the edit, closes the dialog, and updates the table", async () => {
+    const dialog = await openCornerCafe();
+    renameTo(dialog, "Corner Coffee ");
+    fireEvent.click(within(dialog).getByRole("button", {
+      name: "Save",
     }));
-    const table = screen.getByRole("table");
-    expect(await within(table).findByText("Corner Coffee")).toBeInTheDocument();
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(within(screen.getByRole("table")).getByText("Corner Coffee")).toBeInTheDocument();
     expect(getEntities().some(entity => entity.name === "Corner Coffee")).toBe(true);
   });
 
   it("blocks saving a blank name", async () => {
-    const input = await renderAndEdit();
-    fireEvent.change(input, {
-      target: {
-        value: " ",
-      },
-    });
-    expect(screen.getByRole("button", {
-      name: "Save (1)",
+    const dialog = await openCornerCafe();
+    renameTo(dialog, " ");
+    expect(within(dialog).getByRole("button", {
+      name: "Save",
     })).toBeDisabled();
   });
 
-  it("keeps the row order while editing", async () => {
-    await renderWithRouter(<EntitiesTable />);
-    await screen.findByText("Corner Cafe");
-    fireEvent.click(screen.getByRole("columnheader", {
-      name: "Name",
-    }));
-    fireEvent.click(screen.getByRole("button", {
-      name: "Edit",
-    }));
-    const firstRowName = () => within(screen.getAllByRole("row")[1]).getByRole("textbox").getAttribute("aria-label");
-    expect(firstRowName()).toBe("Name for Acme Widgets Inc.");
-
-    // Header clicks are ignored, and a draft rename doesn't move its row.
-    fireEvent.click(screen.getByRole("columnheader", {
-      name: /Name/,
-    }));
-    fireEvent.change(screen.getByRole("textbox", {
-      name: "Name for Acme Widgets Inc.",
-    }), {
-      target: {
-        value: "Zed Widgets",
-      },
-    });
-    expect(firstRowName()).toBe("Name for Acme Widgets Inc.");
-  });
-
   it("discards edits on cancel", async () => {
-    const input = await renderAndEdit();
-    fireEvent.change(input, {
-      target: {
-        value: "Corner Coffee",
-      },
-    });
-    fireEvent.click(screen.getByRole("button", {
+    const dialog = await openCornerCafe();
+    renameTo(dialog, "Corner Coffee");
+    fireEvent.click(within(dialog).getByRole("button", {
       name: "Cancel",
     }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.getByText("Corner Cafe")).toBeInTheDocument();
     expect(screen.queryByText("Corner Coffee")).not.toBeInTheDocument();
   });
