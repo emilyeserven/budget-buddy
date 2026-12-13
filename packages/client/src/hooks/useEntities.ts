@@ -2,7 +2,7 @@ import type { Entity, EntityUpdate } from "@app/types";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { ENTITIES_QUERY_KEY, TRANSACTIONS_QUERY_KEY } from "@/constants/queryKeys";
+import { ACCOUNTS_QUERY_KEY, ENTITIES_QUERY_KEY, TRANSACTIONS_QUERY_KEY } from "@/constants/queryKeys";
 import { entitiesApi } from "@/lib/api/entities";
 import { describeError } from "@/lib/apiError";
 import { notifyError, notifySuccess } from "@/lib/notifications";
@@ -16,7 +16,7 @@ export function useEntities() {
 
 /**
  * Save one entity's edits. The saved entity replaces its entry in the cached list, and transactions
- * are refetched because they embed payee/splitter names.
+ * and accounts are refetched because they embed entity names.
  */
 export function useUpdateEntity() {
   const queryClient = useQueryClient();
@@ -27,6 +27,9 @@ export function useUpdateEntity() {
         entities?.map(entity => (entity.id === saved.id ? saved : entity)));
       void queryClient.invalidateQueries({
         queryKey: TRANSACTIONS_QUERY_KEY,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ACCOUNTS_QUERY_KEY,
       });
       notifySuccess(`Saved ${saved.name}`);
     },

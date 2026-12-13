@@ -9,8 +9,19 @@ export interface Account {
   /** Entity id of the managing institution. */
   institution: string;
   type: AccountType;
-  /** CSV format id this account exports. */
+  /**
+   * The account's seed CSV format id. An account can export several formats: the full set is every
+   * `CsvFormat` whose `account` is this account's id.
+   */
   csvFormat?: string;
   /** Entity id of the primary owner. */
   owner: string;
+}
+
+/** An account with its foreign keys resolved to display names, ready to render in a table. */
+export interface AccountRow extends Account {
+  institutionName: string;
+  ownerName: string;
+  /** Names of every CSV format this account exports, in format order. */
+  csvFormatNames: string[];
 }

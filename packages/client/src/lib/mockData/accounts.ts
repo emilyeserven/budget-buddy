@@ -4,7 +4,8 @@ import { MOCK_IDS } from "./ids";
 
 /**
  * Mock accounts: one checking account and one credit card.
- * Static dummy data for the mocked CSV-import flow (issue #1), served by `lib/api/transactions.ts`.
+ * Static dummy data for the mocked CSV-import flow (issue #1), served by `lib/api/transactions.ts`
+ * and `lib/api/accounts.ts`.
  * Nothing is read from an uploaded file or persisted; all names and amounts are invented.
  */
 export const MOCK_ACCOUNTS: Account[] = [
