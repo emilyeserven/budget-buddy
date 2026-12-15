@@ -91,16 +91,15 @@ describe("TransactionsTable", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("shows a new-tab link icon in the Link column only for a transaction with a URL, without opening the drawer", async () => {
+  it("shows the URL's domain in the Link column as a new-tab link, without opening the drawer", async () => {
     await renderTable();
     const headers = screen.getAllByRole("columnheader").map(header => header.textContent);
     expect(headers.indexOf("Link")).toBe(headers.indexOf("Name") + 1);
-    const links = screen.getAllByRole("link", {
-      name: /in a new tab$/,
-    });
-    expect(links).toHaveLength(countWhere(t => t.url !== undefined));
+    expect(screen.getAllByRole("link", {
+      name: "example.com",
+    })).toHaveLength(countWhere(t => t.url !== undefined));
     const link = screen.getByRole("link", {
-      name: "Open example.com in a new tab",
+      name: "example.com",
     });
     expect(link).toHaveAttribute("href", "https://example.com/billing/statements/2026-11");
     expect(link).toHaveAttribute("target", "_blank");
