@@ -119,7 +119,7 @@ function ItemDetailPage() {
 - **Lint**: route files are exempt from `react-refresh/only-export-components` (they export `Route`).
   `-`-prefixed files and folders are **not** exempt, so they stay normal component modules
   (`eslint.config.js`).
-- **Navigation**: add top-level pages to `NAV_ITEMS` in `src/components/AppSidebar.tsx`.
+- **Navigation**: add top-level pages to `NAV_ITEMS` in `src/constants/navigation.ts` (it also feeds the header breadcrumbs).
 
 ## Colocation: `-components`, `-utils`, `-constants`
 

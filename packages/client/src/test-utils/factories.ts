@@ -35,6 +35,8 @@ export function makeTransactionRow(overrides: Partial<TransactionRow> = {}): Tra
   return {
     ...makeTransaction(),
     accountName: "Example account",
+    owner: "entity-2",
+    ownerName: "Example owner",
     payeeName: "Example payee",
     ...overrides,
   };

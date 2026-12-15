@@ -87,6 +87,7 @@ function TransactionDetails({
         <span className="tabular-nums">{formatCurrency(transaction.total)}</span>
       </DetailRow>
       <DetailRow label="Account">{transaction.accountName}</DetailRow>
+      <DetailRow label="Owner">{transaction.ownerName}</DetailRow>
       <DetailRow label="Payee">{transaction.payeeName}</DetailRow>
       <DetailRow label="Split">{formatSplit(transaction) || "Not split"}</DetailRow>
       <DetailRow label="Description">{transaction.description || "—"}</DetailRow>

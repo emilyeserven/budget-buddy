@@ -43,6 +43,10 @@ const COLUMNS: ColumnDef<TransactionRow>[] = [
     header: "Account",
   },
   {
+    accessorKey: "ownerName",
+    header: "Owner",
+  },
+  {
     accessorKey: "total",
     header: "Total",
     cell: ({
@@ -66,7 +70,7 @@ const COLUMNS: ColumnDef<TransactionRow>[] = [
 const NO_TRANSACTIONS: TransactionRow[] = [];
 
 /**
- * Every ingested transaction in one sortable table, filterable by payee and account; click a row to
+ * Every ingested transaction in one sortable table, filterable by payee, account and owner; click a row to
  * see its details in a drawer. Data is MOCKED for now (issue #1).
  */
 export function TransactionsTable() {

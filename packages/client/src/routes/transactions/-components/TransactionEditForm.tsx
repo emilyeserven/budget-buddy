@@ -51,6 +51,7 @@ export function TransactionEditForm({
           <span className="tabular-nums">{formatCurrency(transaction.total)}</span>
         </DetailRow>
         <DetailRow label="Account">{transaction.accountName}</DetailRow>
+        <DetailRow label="Owner">{transaction.ownerName}</DetailRow>
       </dl>
       <div className="grid gap-2 px-2">
         <form.Field name="name">

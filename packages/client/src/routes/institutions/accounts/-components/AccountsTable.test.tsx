@@ -18,7 +18,8 @@ describe("AccountsTable", () => {
     expect(screen.getByText("Credit")).toBeInTheDocument();
     expect(screen.getByText("Maple Bank")).toBeInTheDocument();
     expect(screen.getByText("Harbor Card Co.")).toBeInTheDocument();
-    expect(screen.getAllByText("Me")).toHaveLength(MOCK_ACCOUNTS.length);
+    expect(screen.getByText("Me")).toBeInTheDocument();
+    expect(screen.getByText("Alex")).toBeInTheDocument();
     expect(screen.getByText("Maple Bank checking export")).toBeInTheDocument();
   });
 

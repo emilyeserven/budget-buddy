@@ -55,6 +55,12 @@ describe("TransactionsTable", () => {
     );
   });
 
+  it("filters by the owner of the transaction's account", async () => {
+    await renderTable();
+    pick("Owner", "Alex");
+    expect(screen.getAllByRole("row")).toHaveLength(countWhere(t => t.account === MOCK_IDS.credit) + 1);
+  });
+
   it("clears every filter", async () => {
     await renderTable();
     pick("Payee", "Corner Cafe");
@@ -71,6 +77,7 @@ describe("TransactionsTable", () => {
       name: "Electric bill",
     });
     expect(within(drawer).getByText("Everyday Checking")).toBeInTheDocument();
+    expect(within(drawer).getByText("Me")).toBeInTheDocument();
     expect(within(drawer).getByText("Riverside Power")).toBeInTheDocument();
     expect(within(drawer).getByText("40% w/ Alex")).toBeInTheDocument();
     expect(within(drawer).getByText("-$84.50")).toBeInTheDocument();

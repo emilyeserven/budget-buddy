@@ -23,6 +23,6 @@ export const MOCK_ACCOUNTS: Account[] = [
     institution: MOCK_IDS.card,
     type: "credit",
     csvFormat: MOCK_IDS.cardFormat,
-    owner: MOCK_IDS.me,
+    owner: MOCK_IDS.alex,
   },
 ];

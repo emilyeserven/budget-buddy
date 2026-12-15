@@ -108,7 +108,7 @@ Follow the **`tanstack-routes`** skill for naming and colocation. Mirroring Item
 - Regenerate the route tree: `pnpm --filter=@app/client routeTree` (the Vite plugin also does it during
   `dev`/`build`). Never hand-edit `routeTree.gen.ts`.
 
-### 9. Sidebar — `packages/client/src/components/AppSidebar.tsx`
+### 9. Sidebar — `packages/client/src/constants/navigation.ts`
 
 Add a `{ to: "/widgets", label: "Widgets", icon: <LucideIcon> }` entry to `NAV_ITEMS`.
 

@@ -10,16 +10,19 @@ const rows = [
     id: "t1",
     payee: "cafe",
     account: "checking",
+    owner: "me",
   }),
   makeTransactionRow({
     id: "t2",
     payee: "cafe",
     account: "credit",
+    owner: "alex",
   }),
   makeTransactionRow({
     id: "t3",
     payee: "grocer",
     account: "credit",
+    owner: "alex",
   }),
 ];
 
@@ -34,6 +37,7 @@ describe("filterTransactions", () => {
     expect(ids(filterTransactions(rows, {
       payees: ["cafe", "grocer"],
       accounts: [],
+      owners: [],
     }))).toEqual(["t1", "t2", "t3"]);
   });
 
@@ -41,6 +45,15 @@ describe("filterTransactions", () => {
     expect(ids(filterTransactions(rows, {
       payees: ["cafe"],
       accounts: ["credit"],
+      owners: [],
     }))).toEqual(["t2"]);
+  });
+
+  it("keeps rows matching any selected owner", () => {
+    expect(ids(filterTransactions(rows, {
+      payees: [],
+      accounts: [],
+      owners: ["alex"],
+    }))).toEqual(["t2", "t3"]);
   });
 });
