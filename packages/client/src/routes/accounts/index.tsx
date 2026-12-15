@@ -1,7 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { AccountsTable } from "./-components/AccountsTable";
-
+/** The Accounts page moved under Institutions; keep old /accounts links working. */
 export const Route = createFileRoute("/accounts/")({
-  component: AccountsTable,
+  beforeLoad: () => {
+    throw redirect({
+      to: "/institutions/accounts",
+    });
+  },
 });
