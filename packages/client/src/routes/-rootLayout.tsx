@@ -1,11 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { Toaster } from "sonner";
 
+import { AppBreadcrumbs } from "@/components/AppBreadcrumbs";
 import { AppSidebar } from "@/components/AppSidebar";
+import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { breadcrumbLabel, buildBreadcrumbs } from "@/lib/breadcrumbs";
 import { setCurrentNotificationPage } from "@/lib/notificationPage";
 import { useUiStore } from "@/stores/uiStore";
 
@@ -14,14 +17,15 @@ export function RootLayout() {
   const pathname = useRouterState({
     select: state => state.location.pathname,
   });
+  const crumbs = useMemo(() => buildBreadcrumbs(pathname), [pathname]);
 
   // Stamp the current page onto toasts recorded in the notification log.
   useEffect(() => {
     setCurrentNotificationPage({
       pathname,
-      label: "",
+      label: breadcrumbLabel(crumbs),
     });
-  }, [pathname]);
+  }, [pathname, crumbs]);
 
   return (
     <SidebarProvider>
@@ -29,6 +33,11 @@ export function RootLayout() {
       <SidebarInset>
         <header className="flex h-12 items-center gap-2 border-b px-4">
           <SidebarTrigger />
+          <Separator
+            orientation="vertical"
+            className="data-[orientation=vertical]:h-4"
+          />
+          <AppBreadcrumbs crumbs={crumbs} />
         </header>
         <main className="w-full px-4 py-8">
           <Outlet />

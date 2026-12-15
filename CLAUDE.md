@@ -70,7 +70,7 @@ has the full checklist):
 | Server test | `packages/middleware/src/tests/items.test.ts` (in-memory fake db) |
 | Client API | `packages/client/src/lib/api/items.ts` (`createCrudApi`) |
 | Query hooks | `packages/client/src/hooks/useItems.ts` (key from `constants/queryKeys.ts`, toasts on mutations) |
-| Page | `packages/client/src/routes/items/index.tsx` + `NAV_ITEMS` in `components/AppSidebar.tsx` |
+| Page | `packages/client/src/routes/items/index.tsx` + `NAV_ITEMS` in `constants/navigation.ts` |
 | UI | `packages/client/src/routes/items/-components/ItemsManager.tsx` + `.test.tsx` + `.stories.tsx` |
 | Test data | `makeItem` in `test-utils/factories.ts`, MSW handlers in `test-utils/story-mocks.ts` |
 
