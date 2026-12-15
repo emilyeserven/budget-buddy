@@ -12,6 +12,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { matchLabel } from "@/lib/matchLabel";
 import { cn } from "@/lib/utils";
 
 interface MultiSelectComboboxProps<T extends string> {
@@ -21,10 +22,6 @@ interface MultiSelectComboboxProps<T extends string> {
   selected: T[];
   onChange: (selected: T[]) => void;
 }
-
-/** Match the search against option labels only (passed as `keywords`), never the hidden id `value`. */
-const matchLabel = (_value: string, search: string, keywords: string[] = []): number =>
-  keywords.some(keyword => keyword.toLowerCase().includes(search.trim().toLowerCase())) ? 1 : 0;
 
 /**
  * A searchable multi-select: a trigger button opening a checklist of options. Picking an option

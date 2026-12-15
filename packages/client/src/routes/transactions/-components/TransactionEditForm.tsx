@@ -1,19 +1,16 @@
-import type { TransactionForm } from "./useEditTransactionForm";
 import type { Entity, TransactionRow } from "@app/types";
 
-import { SPLIT_TYPES } from "@app/types";
-
 import { DetailRow } from "./DetailRow";
-import { firstError, useEditTransactionForm } from "./useEditTransactionForm";
+import { SplitFields } from "./SplitFields";
+import { fieldError, useEditTransactionForm } from "./useEditTransactionForm";
+import { groupSplitterOptions } from "../-utils/transactionForm";
 
-import { NumberField, SelectField, TextareaField, TextField } from "@/components/DraftFields";
+import { SelectField, TextareaField, TextField } from "@/components/DraftFields";
 import { Button } from "@/components/ui/button";
 import { SheetFooter } from "@/components/ui/sheet";
 import { useEntities } from "@/hooks/useEntities";
-import { SPLIT_TYPE_LABELS, formatCurrency } from "@/lib/format";
-import { NONE_OPTION, NONE_VALUE, toOptions } from "@/lib/selectOptions";
+import { formatCurrency } from "@/lib/format";
 
-const SPLIT_TYPE_OPTIONS = [NONE_OPTION, ...toOptions(SPLIT_TYPES, SPLIT_TYPE_LABELS)];
 const NO_ENTITIES: Entity[] = [];
 
 interface TransactionEditFormProps {
@@ -23,8 +20,9 @@ interface TransactionEditFormProps {
 }
 
 /**
- * The details drawer in edit mode (issue #5): name, payee, split, URL and description are editable; the
- * imported date, time, total and account stay read-only. Changed fields are shaded until Save.
+ * The details drawer in edit mode (issue #5): name, payee, split (with Half / Full / Custom
+ * percentage), URL and description are editable; the imported date, time, total and account stay
+ * read-only. Changed fields are shaded until Save.
  */
 export function TransactionEditForm({
   transaction, onDone,
@@ -61,7 +59,7 @@ export function TransactionEditForm({
               label="Name"
               value={field.state.value}
               changed={!field.state.meta.isDefaultValue}
-              error={firstError(field.state.meta.errors)}
+              error={fieldError(field.state.meta)}
               onChange={field.handleChange}
               onBlur={field.handleBlur}
             />
@@ -75,14 +73,15 @@ export function TransactionEditForm({
               value={field.state.value}
               options={entityOptions}
               changed={!field.state.meta.isDefaultValue}
-              error={firstError(field.state.meta.errors)}
+              error={fieldError(field.state.meta)}
               onChange={field.handleChange}
             />
           )}
         </form.Field>
         <SplitFields
           form={form}
-          splitterOptions={[NONE_OPTION, ...entityOptions]}
+          transaction={transaction}
+          splitterGroups={groupSplitterOptions(entities, transaction.owner, transaction.splitter)}
         />
         <form.Field name="url">
           {field => (
@@ -92,7 +91,7 @@ export function TransactionEditForm({
               type="url"
               value={field.state.value}
               changed={!field.state.meta.isDefaultValue}
-              error={firstError(field.state.meta.errors)}
+              error={fieldError(field.state.meta)}
               onChange={field.handleChange}
               onBlur={field.handleBlur}
             />
@@ -131,74 +130,5 @@ export function TransactionEditForm({
         </form.Subscribe>
       </SheetFooter>
     </form>
-  );
-}
-
-/** Splitter, split type and split value; clearing the splitter clears and disables the other two. */
-function SplitFields({
-  form, splitterOptions,
-}: { form: TransactionForm;
-  splitterOptions: { value: string;
-    label: string; }[]; }) {
-  return (
-    <>
-      <form.Field
-        name="splitter"
-        listeners={{
-          onChange: ({
-            value,
-          }) => {
-            if (value !== NONE_VALUE) return;
-            form.setFieldValue("splitType", NONE_VALUE);
-            form.setFieldValue("splitValue", undefined);
-          },
-        }}
-      >
-        {field => (
-          <SelectField
-            id="transaction-splitter"
-            label="Split with"
-            value={field.state.value}
-            options={splitterOptions}
-            changed={!field.state.meta.isDefaultValue}
-            onChange={field.handleChange}
-          />
-        )}
-      </form.Field>
-      <form.Subscribe selector={state => state.values.splitter === NONE_VALUE}>
-        {isUnsplit => (
-          <div className="grid grid-cols-2 gap-2">
-            <form.Field name="splitType">
-              {field => (
-                <SelectField
-                  id="transaction-split-type"
-                  label="Split type"
-                  value={field.state.value}
-                  options={SPLIT_TYPE_OPTIONS}
-                  changed={!field.state.meta.isDefaultValue}
-                  error={firstError(field.state.meta.errors)}
-                  disabled={isUnsplit}
-                  onChange={field.handleChange}
-                />
-              )}
-            </form.Field>
-            <form.Field name="splitValue">
-              {field => (
-                <NumberField
-                  id="transaction-split-value"
-                  label="Split value"
-                  value={field.state.value}
-                  changed={!field.state.meta.isDefaultValue}
-                  error={firstError(field.state.meta.errors)}
-                  disabled={isUnsplit}
-                  onChange={field.handleChange}
-                  onBlur={field.handleBlur}
-                />
-              )}
-            </form.Field>
-          </div>
-        )}
-      </form.Subscribe>
-    </>
   );
 }

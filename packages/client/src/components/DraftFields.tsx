@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { controlProps } from "@/lib/fieldControlProps";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,16 +22,7 @@ interface BaseFieldProps {
   error?: string;
 }
 
-/** The props every control gets: its id plus the error wiring. */
-function controlProps(id: string, error: string | undefined) {
-  return {
-    "id": id,
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? `${id}-error` : undefined,
-  };
-}
-
-function FieldShell({
+export function FieldShell({
   id, label, changed, error, children,
 }: BaseFieldProps & { children: ReactNode }) {
   return (
