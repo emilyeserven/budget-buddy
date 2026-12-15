@@ -13,15 +13,22 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 
 interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
+  subnavItems?: Omit<NavItem, "subnavItems">[];
 }
 
-/** Sidebar navigation entries — add a page here when you add a top-level route. */
+/**
+ * Sidebar navigation entries — add a page here when you add a top-level route, or under its parent's
+ * `subnavItems` when it's nested.
+ */
 const NAV_ITEMS: NavItem[] = [
   {
     to: "/",
@@ -39,14 +46,16 @@ const NAV_ITEMS: NavItem[] = [
     icon: Users,
   },
   {
-    to: "/accounts",
-    label: "Accounts",
-    icon: Landmark,
-  },
-  {
     to: "/institutions",
     label: "Institutions",
     icon: Building2,
+    subnavItems: [
+      {
+        to: "/institutions/accounts",
+        label: "Accounts",
+        icon: Landmark,
+      },
+    ],
   },
   {
     to: "/import",
@@ -85,6 +94,25 @@ export function AppSidebar() {
                     <span>{item.label}</span>
                   </Link>
                 </SidebarMenuButton>
+                {item.subnavItems && (
+                  <SidebarMenuSub>
+                    {item.subnavItems.map(subnavItem => (
+                      <SidebarMenuSubItem key={subnavItem.to}>
+                        <SidebarMenuSubButton asChild>
+                          <Link
+                            to={subnavItem.to}
+                            activeProps={{
+                              "data-active": true,
+                            }}
+                          >
+                            <subnavItem.icon />
+                            <span>{subnavItem.label}</span>
+                          </Link>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    ))}
+                  </SidebarMenuSub>
+                )}
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
