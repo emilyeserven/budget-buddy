@@ -24,6 +24,10 @@ export interface Transaction {
 /** A transaction with its account/payee/splitter names resolved, ready to render in a table. */
 export interface TransactionRow extends Transaction {
   accountName: string;
+  /** Entity id of the account's owner — a transaction is owned by whoever owns its account. */
+  owner: string;
+  /** Display name of the account's owner. */
+  ownerName: string;
   payeeName: string;
   splitterName?: string;
 }
