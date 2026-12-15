@@ -31,6 +31,34 @@ async function pickSplitter(name: string) {
 }
 
 describe("TransactionEditForm", () => {
+  it("turns the Custom button into a focused percentage input, and back on Half", async () => {
+    await renderUnsplit();
+    await pickSplitter("Alex");
+    fireEvent.click(screen.getByRole("radio", {
+      name: "Custom",
+    }));
+    const percent = screen.getByLabelText("Split percentage");
+    expect(percent).toHaveFocus();
+    expect(screen.queryByRole("radio", {
+      name: "Custom",
+    })).not.toBeInTheDocument();
+
+    fireEvent.change(percent, {
+      target: {
+        value: "4a",
+      },
+    });
+    expect(percent).toHaveValue("");
+
+    fireEvent.click(screen.getByRole("radio", {
+      name: "Half",
+    }));
+    expect(screen.queryByLabelText("Split percentage")).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", {
+      name: "Custom",
+    })).toBeInTheDocument();
+  });
+
   it("leaves the account owner out of the splitter list", async () => {
     await renderUnsplit();
     fireEvent.click(screen.getByRole("combobox", {

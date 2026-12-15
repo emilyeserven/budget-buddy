@@ -191,7 +191,7 @@ describe("TransactionsTable", () => {
 
     it("clearing the splitter hides the split share and saves the transaction unsplit", async () => {
       const drawer = await openEditor("Electric bill");
-      expect(within(drawer).getByLabelText("Split percentage")).toHaveValue(40);
+      expect(within(drawer).getByLabelText("Split percentage")).toHaveValue("40");
       expect(await within(drawer).findByText("Alex owes Me 40% ($33.80)")).toBeInTheDocument();
 
       fireEvent.click(within(drawer).getByRole("combobox", {
