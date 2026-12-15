@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { DetailRow } from "./DetailRow";
 import { TransactionEditForm } from "./TransactionEditForm";
+import { TransactionUrlLink } from "./TransactionUrlLink";
 import { formatSplit } from "../-utils/format";
 
 import { Button } from "@/components/ui/button";
@@ -53,7 +54,10 @@ function TransactionPanel({
   return (
     <>
       <SheetHeader>
-        <SheetTitle>{transaction.name}</SheetTitle>
+        <div className="flex items-center gap-2">
+          {transaction.url && <TransactionUrlLink url={transaction.url} />}
+          <SheetTitle>{transaction.name}</SheetTitle>
+        </div>
         <SheetDescription className="tabular-nums">{`${transaction.date} at ${transaction.time}`}</SheetDescription>
         {!editing && (
           <Button

@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 
 import { TransactionDetailsSheet } from "./TransactionDetailsSheet";
 import { TransactionFilterBar } from "./TransactionFilterBar";
+import { TransactionUrlLink } from "./TransactionUrlLink";
 import { NO_TRANSACTION_FILTERS, filterTransactions, isTransactionFiltered } from "../-utils/filterTransactions";
 import { formatSplit } from "../-utils/format";
 
@@ -33,6 +34,14 @@ const COLUMNS: ColumnDef<TransactionRow>[] = [
   {
     accessorKey: "name",
     header: "Name",
+    cell: ({
+      row,
+    }) => (
+      <span className="inline-flex items-center gap-1.5">
+        {row.original.url && <TransactionUrlLink url={row.original.url} />}
+        {row.original.name}
+      </span>
+    ),
   },
   {
     accessorKey: "payeeName",

@@ -88,6 +88,22 @@ describe("TransactionsTable", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("shows a new-tab link icon only beside a transaction with a URL, without opening the drawer", async () => {
+    await renderTable();
+    const links = screen.getAllByRole("link", {
+      name: /in a new tab$/,
+    });
+    expect(links).toHaveLength(countWhere(t => t.url !== undefined));
+    const link = screen.getByRole("link", {
+      name: "Open example.com in a new tab",
+    });
+    expect(link).toHaveAttribute("href", "https://example.com/billing/statements/2026-11");
+    expect(link).toHaveAttribute("target", "_blank");
+
+    fireEvent.click(link);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("shows \"Not split\" and the description for an unsplit transaction", async () => {
     await renderTable();
     fireEvent.click(screen.getByText("Paycheck"));

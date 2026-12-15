@@ -16,3 +16,13 @@ export function formatSplit(
     = splitType === "percent" ? `${splitValue}%` : formatCurrency(splitValue);
   return `${amount} w/ ${splitterName}`;
 }
+
+/** A URL's host for display, without a leading `www.` (e.g. `example.com`); the raw text if unparseable. */
+export function urlDomain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  }
+  catch {
+    return url;
+  }
+}
