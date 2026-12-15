@@ -21,6 +21,11 @@ const PRESET_PERCENTS: Record<Exclude<SplitMode, "custom">, number> = {
   full: 100,
 };
 
+/** Whether a custom split percentage is usable: above 0 and at most 100. */
+export function isValidSplitPercent(percent: number | undefined): percent is number {
+  return percent !== undefined && percent > 0 && percent <= 100;
+}
+
 /** An optional link: blank, or an http(s) URL (other schemes, e.g. `javascript:`, are rejected). */
 const optionalUrl = z.string().refine(
   value => value.trim() === "" || z.url({
@@ -55,7 +60,7 @@ export const transactionFormSchema = z.object({
     });
     return;
   }
-  if (splitPercent <= 0 || splitPercent > 100) {
+  if (!isValidSplitPercent(splitPercent)) {
     ctx.addIssue({
       code: "custom",
       path: ["splitPercent"],

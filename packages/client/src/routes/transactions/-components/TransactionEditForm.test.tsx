@@ -73,6 +73,43 @@ describe("TransactionEditForm", () => {
     })).not.toBeInTheDocument();
   });
 
+  it("collapses a valid custom percentage into a Custom (n%) button that remembers it", async () => {
+    await renderUnsplit();
+    await pickSplitter("Alex");
+    fireEvent.click(screen.getByRole("radio", {
+      name: "Custom",
+    }));
+    const percent = screen.getByLabelText("Split percentage");
+    fireEvent.change(percent, {
+      target: {
+        value: "150",
+      },
+    });
+    fireEvent.blur(percent);
+    expect(screen.getByLabelText("Split percentage")).toBeInTheDocument();
+
+    fireEvent.change(percent, {
+      target: {
+        value: "35",
+      },
+    });
+    fireEvent.blur(percent);
+    expect(screen.queryByLabelText("Split percentage")).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", {
+      name: "Custom (35%)",
+    })).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(screen.getByRole("radio", {
+      name: "Half",
+    }));
+    expect(screen.getByText("Alex owes Me 50% ($42.25)")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", {
+      name: "Custom (35%)",
+    }));
+    expect(screen.getByLabelText("Split percentage")).toHaveValue("35");
+    expect(screen.getByLabelText("Split percentage")).toHaveFocus();
+  });
+
   it("splits in half by default and spells out who owes what", async () => {
     await renderUnsplit();
     await pickSplitter("Alex");

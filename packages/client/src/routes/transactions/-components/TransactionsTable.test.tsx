@@ -191,7 +191,9 @@ describe("TransactionsTable", () => {
 
     it("clearing the splitter hides the split share and saves the transaction unsplit", async () => {
       const drawer = await openEditor("Electric bill");
-      expect(within(drawer).getByLabelText("Split percentage")).toHaveValue("40");
+      expect(within(drawer).getByRole("radio", {
+        name: "Custom (40%)",
+      })).toHaveAttribute("aria-checked", "true");
       expect(await within(drawer).findByText("Alex owes Me 40% ($33.80)")).toBeInTheDocument();
 
       fireEvent.click(within(drawer).getByRole("combobox", {
@@ -201,10 +203,9 @@ describe("TransactionsTable", () => {
         name: "None",
       }));
 
-      await waitFor(() => expect(within(drawer).queryByLabelText("Split percentage")).not.toBeInTheDocument());
-      expect(within(drawer).queryByRole("radio", {
-        name: "Custom",
-      })).not.toBeInTheDocument();
+      await waitFor(() => expect(within(drawer).queryByRole("radio", {
+        name: /^Custom/,
+      })).not.toBeInTheDocument());
       expect(within(drawer).queryByText(/owes/)).not.toBeInTheDocument();
 
       fireEvent.click(within(drawer).getByRole("button", {

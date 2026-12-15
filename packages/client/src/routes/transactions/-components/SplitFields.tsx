@@ -3,10 +3,10 @@ import type { SplitMode } from "../-utils/transactionForm";
 import type { ComboboxGroup } from "@/components/ComboboxField";
 import type { TransactionRow } from "@app/types";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { fieldError } from "./useEditTransactionForm";
-import { DEFAULT_SPLIT, SPLIT_MODES, SPLIT_MODE_LABELS, splitPercentOf, splitSummary } from "../-utils/transactionForm";
+import { DEFAULT_SPLIT, SPLIT_MODES, SPLIT_MODE_LABELS, isValidSplitPercent, splitPercentOf, splitSummary } from "../-utils/transactionForm";
 
 import { ComboboxField } from "@/components/ComboboxField";
 import { Input } from "@/components/ui/input";
@@ -62,7 +62,7 @@ export function SplitFields({
           if (values.splitter === NONE_VALUE) return null;
           const percent = splitPercentOf(values);
           const name = splitterName(values.splitter);
-          const showSummary = name !== undefined && percent !== undefined && percent > 0 && percent <= 100;
+          const showSummary = name !== undefined && isValidSplitPercent(percent);
           return (
             <>
               <SplitShare
@@ -87,25 +87,31 @@ export function SplitFields({
   );
 }
 
-const PRESET_MODES = SPLIT_MODES.filter(mode => mode !== "custom");
+/** The Custom button's label: `Custom`, or `Custom (35%)` once a valid percentage is stored. */
+const customLabel = (percent: number | undefined) =>
+  (isValidSplitPercent(percent) ? `${SPLIT_MODE_LABELS.custom} (${percent}%)` : SPLIT_MODE_LABELS.custom);
 
 /**
  * The Half / Full / Custom toggle. Clicking Custom turns that button into a focused percentage input
- * in its place; picking Half or Full turns it back into a button.
+ * in its place. Clicking away with a valid percentage turns it back into a `Custom (35%)` button,
+ * which keeps showing the stored percentage after switching to Half or Full; clicking it reopens the
+ * input.
  */
 function SplitShare({
   form, isCustom,
 }: { form: TransactionForm;
   isCustom: boolean; }) {
-  // Focus the input only when the user picks Custom, not when the form opens on a saved custom split.
-  const focusCustomInput = useRef(false);
+  const [isEditingCustom, setEditingCustom] = useState(false);
+  const showInput = isCustom && isEditingCustom;
 
   return (
     <form.Field name="splitMode">
       {modeField => (
         <form.Field name="splitPercent">
           {(percentField) => {
-            const changed = !modeField.state.meta.isDefaultValue || !percentField.state.meta.isDefaultValue;
+            // A percentage left over from an earlier Custom pick doesn't count as a change under Half/Full.
+            const changed = !modeField.state.meta.isDefaultValue
+              || (isCustom && !percentField.state.meta.isDefaultValue);
             const error = isCustom ? fieldError(percentField.state.meta) : undefined;
             return (
               <div
@@ -125,34 +131,32 @@ function SplitShare({
                     variant="outline"
                     aria-labelledby="transaction-split-mode-label"
                     value={modeField.state.value}
-                    // Radix reports "" when the active item is clicked again; keep the current mode.
+                    // Radix reports "" when the active item is clicked again: reopen Custom, else keep the mode.
                     onValueChange={(mode) => {
-                      if (!mode) return;
-                      focusCustomInput.current = mode === "custom";
-                      modeField.handleChange(mode as SplitMode);
+                      const next = (mode || modeField.state.value) as SplitMode;
+                      setEditingCustom(next === "custom");
+                      modeField.handleChange(next);
                     }}
                   >
-                    {(isCustom ? PRESET_MODES : SPLIT_MODES).map(mode => (
+                    {SPLIT_MODES.filter(mode => !(showInput && mode === "custom")).map(mode => (
                       <ToggleGroupItem
                         key={mode}
                         value={mode}
                         className="px-4"
                       >
-                        {SPLIT_MODE_LABELS[mode]}
+                        {mode === "custom" ? customLabel(percentField.state.value) : SPLIT_MODE_LABELS[mode]}
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                  {isCustom && (
+                  {showInput && (
                     <CustomPercentInput
                       value={percentField.state.value}
                       error={error}
-                      inputRef={(input) => {
-                        if (!input || !focusCustomInput.current) return;
-                        focusCustomInput.current = false;
-                        input.focus();
-                      }}
                       onChange={percentField.handleChange}
-                      onBlur={percentField.handleBlur}
+                      onBlur={() => {
+                        percentField.handleBlur();
+                        if (isValidSplitPercent(percentField.state.value)) setEditingCustom(false);
+                      }}
                     />
                   )}
                 </div>
@@ -184,17 +188,17 @@ const parsePercent = (draft: string) => (/\d/.test(draft) ? Number(draft) : unde
  * half-typed value such as `12.` isn't reformatted while typing.
  */
 function CustomPercentInput({
-  value, error, inputRef, onChange, onBlur,
+  value, error, onChange, onBlur,
 }: { value: number | undefined;
   error: string | undefined;
-  inputRef: (input: HTMLInputElement | null) => void;
   onChange: (value: number | undefined) => void;
   onBlur: () => void; }) {
   const [draft, setDraft] = useState(value === undefined ? "" : String(value));
   return (
     <InputGroup className="w-28">
       <Input
-        ref={inputRef}
+        // It only mounts when the user clicks Custom, so taking focus is expected.
+        autoFocus
         id="transaction-split-percent"
         aria-label="Split percentage"
         aria-invalid={error ? true : undefined}
