@@ -22,13 +22,12 @@ interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  /** Pages nested under this one, listed beneath it. */
-  children?: Omit<NavItem, "children">[];
+  subnavItems?: Omit<NavItem, "subnavItems">[];
 }
 
 /**
  * Sidebar navigation entries — add a page here when you add a top-level route, or under its parent's
- * `children` when it's nested.
+ * `subnavItems` when it's nested.
  */
 const NAV_ITEMS: NavItem[] = [
   {
@@ -50,7 +49,7 @@ const NAV_ITEMS: NavItem[] = [
     to: "/institutions",
     label: "Institutions",
     icon: Building2,
-    children: [
+    subnavItems: [
       {
         to: "/institutions/accounts",
         label: "Accounts",
@@ -95,19 +94,19 @@ export function AppSidebar() {
                     <span>{item.label}</span>
                   </Link>
                 </SidebarMenuButton>
-                {item.children && (
+                {item.subnavItems && (
                   <SidebarMenuSub>
-                    {item.children.map(child => (
-                      <SidebarMenuSubItem key={child.to}>
+                    {item.subnavItems.map(subnavItem => (
+                      <SidebarMenuSubItem key={subnavItem.to}>
                         <SidebarMenuSubButton asChild>
                           <Link
-                            to={child.to}
+                            to={subnavItem.to}
                             activeProps={{
                               "data-active": true,
                             }}
                           >
-                            <child.icon />
-                            <span>{child.label}</span>
+                            <subnavItem.icon />
+                            <span>{subnavItem.label}</span>
                           </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
