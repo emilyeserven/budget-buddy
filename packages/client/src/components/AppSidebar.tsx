@@ -1,7 +1,4 @@
-import type { LucideIcon } from "lucide-react";
-
 import { Link } from "@tanstack/react-router";
-import { Building2, Home, Landmark, List, Receipt, Upload, Users } from "lucide-react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -17,57 +14,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
-
-interface NavItem {
-  to: string;
-  label: string;
-  icon: LucideIcon;
-  subnavItems?: Omit<NavItem, "subnavItems">[];
-}
-
-/**
- * Sidebar navigation entries — add a page here when you add a top-level route, or under its parent's
- * `subnavItems` when it's nested.
- */
-const NAV_ITEMS: NavItem[] = [
-  {
-    to: "/",
-    label: "Home",
-    icon: Home,
-  },
-  {
-    to: "/transactions",
-    label: "Transactions",
-    icon: Receipt,
-  },
-  {
-    to: "/entities",
-    label: "Entities",
-    icon: Users,
-  },
-  {
-    to: "/institutions",
-    label: "Institutions",
-    icon: Building2,
-    subnavItems: [
-      {
-        to: "/institutions/accounts",
-        label: "Accounts",
-        icon: Landmark,
-      },
-    ],
-  },
-  {
-    to: "/import",
-    label: "Import",
-    icon: Upload,
-  },
-  {
-    to: "/items",
-    label: "Items",
-    icon: List,
-  },
-];
+import { NAV_ITEMS } from "@/constants/navigation";
 
 export function AppSidebar() {
   return (

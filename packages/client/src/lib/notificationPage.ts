@@ -36,7 +36,7 @@ export function pageLabelFromPathname(pathname: string): string {
 }
 
 /** `"my-page"` → `"My Page"`. */
-function titleCaseSegment(segment: string): string {
+export function titleCaseSegment(segment: string): string {
   return decodeURIComponent(segment)
     .split("-")
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
