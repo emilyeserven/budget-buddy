@@ -1,3 +1,5 @@
+import type { TransactionRow, TransactionUpdate } from "@app/types";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { TRANSACTIONS_QUERY_KEY } from "@/constants/queryKeys";
@@ -9,6 +11,20 @@ export function useTransactions() {
   return useQuery({
     queryKey: TRANSACTIONS_QUERY_KEY,
     queryFn: transactionsApi.list,
+  });
+}
+
+/** Save one transaction's edits; the saved row replaces its entry in the cached list. */
+export function useUpdateTransaction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (update: TransactionUpdate) => transactionsApi.update(update),
+    onSuccess: (saved) => {
+      queryClient.setQueryData<TransactionRow[]>(TRANSACTIONS_QUERY_KEY, transactions =>
+        transactions?.map(transaction => (transaction.id === saved.id ? saved : transaction)));
+      notifySuccess(`Saved ${saved.name}`);
+    },
+    onError: err => notifyError(describeError(err)),
   });
 }
 

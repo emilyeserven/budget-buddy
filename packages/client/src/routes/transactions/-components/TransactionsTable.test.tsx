@@ -1,10 +1,11 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { TransactionsTable } from "./TransactionsTable";
 
 import { MOCK_TRANSACTIONS } from "@/lib/mockData";
 import { MOCK_IDS } from "@/lib/mockData/ids";
+import { resetTransactionStore } from "@/lib/mockData/transactionStore";
 import { renderWithRouter } from "@/test-utils/router";
 
 async function renderTable() {
@@ -88,5 +89,98 @@ describe("TransactionsTable", () => {
     });
     expect(within(drawer).getByText("Not split")).toBeInTheDocument();
     expect(within(drawer).getByText("Direct deposit")).toBeInTheDocument();
+  });
+
+  describe("editing in the drawer", () => {
+    beforeEach(resetTransactionStore);
+
+    async function openEditor(name: string) {
+      await renderTable();
+      fireEvent.click(screen.getByText(name));
+      const drawer = await screen.findByRole("dialog", {
+        name,
+      });
+      fireEvent.click(within(drawer).getByRole("button", {
+        name: "Edit",
+      }));
+      return drawer;
+    }
+
+    it("shades a changed field, saves it and shows the update read-only", async () => {
+      const drawer = await openEditor("Electric bill");
+      const nameInput = within(drawer).getByLabelText("Name");
+      fireEvent.change(nameInput, {
+        target: {
+          value: "Power bill",
+        },
+      });
+      expect(nameInput.closest("[data-changed]")).not.toBeNull();
+
+      fireEvent.click(within(drawer).getByRole("button", {
+        name: "Save",
+      }));
+      const saved = await screen.findByRole("dialog", {
+        name: "Power bill",
+      });
+      expect(within(saved).getByRole("button", {
+        name: "Edit",
+      })).toBeInTheDocument();
+      expect(screen.getAllByText("Power bill").length).toBeGreaterThan(1);
+      expect(screen.queryByText("Electric bill")).not.toBeInTheDocument();
+    });
+
+    it("keeps Save disabled until something changes, and Cancel discards the draft", async () => {
+      const drawer = await openEditor("Electric bill");
+      const save = within(drawer).getByRole("button", {
+        name: "Save",
+      });
+      expect(save).toBeDisabled();
+
+      fireEvent.change(within(drawer).getByLabelText("Description"), {
+        target: {
+          value: "Draft note",
+        },
+      });
+      await waitFor(() => expect(save).toBeEnabled());
+      fireEvent.click(within(drawer).getByRole("button", {
+        name: "Cancel",
+      }));
+      expect(within(drawer).queryByText("Draft note")).not.toBeInTheDocument();
+      expect(within(drawer).getByText("40% w/ Alex")).toBeInTheDocument();
+    });
+
+    it("blocks saving a blank name", async () => {
+      const drawer = await openEditor("Electric bill");
+      fireEvent.change(within(drawer).getByLabelText("Name"), {
+        target: {
+          value: " ",
+        },
+      });
+      expect(await within(drawer).findByText("Name is required")).toBeInTheDocument();
+      expect(within(drawer).getByRole("button", {
+        name: "Save",
+      })).toBeDisabled();
+    });
+
+    it("clearing the splitter clears and disables the split type and value", async () => {
+      const drawer = await openEditor("Electric bill");
+      const splitValue = within(drawer).getByLabelText("Split value");
+      expect(splitValue).toHaveValue(40);
+
+      fireEvent.keyDown(within(drawer).getByRole("combobox", {
+        name: "Split with",
+      }), {
+        key: "Enter",
+      });
+      fireEvent.click(await screen.findByRole("option", {
+        name: "None",
+      }));
+
+      await waitFor(() => expect(splitValue).toBeDisabled());
+      expect(splitValue).toHaveValue(null);
+      expect(within(drawer).getByRole("combobox", {
+        name: "Split type",
+      })).toHaveTextContent("None");
+    });
   });
 });

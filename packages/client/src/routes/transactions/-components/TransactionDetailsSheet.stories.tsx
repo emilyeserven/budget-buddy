@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { fn } from "storybook/test";
+import { fn, userEvent, within } from "storybook/test";
 
 import { TransactionDetailsSheet } from "./TransactionDetailsSheet";
 
@@ -40,5 +40,18 @@ export const Unsplit: Story = {
       total: 2100,
       description: undefined,
     }),
+  },
+};
+
+/** Edit mode (opened by the play function clicking Edit): changed fields are shaded until Save. */
+export const Editing: Story = {
+  args: Split.args,
+  play: async ({
+    canvasElement,
+  }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("button", {
+      name: "Edit",
+    }));
   },
 };

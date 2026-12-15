@@ -1,12 +1,11 @@
-import type { SelectOption } from "./EntityFields";
 import type { DefaultSplit, Entity, EntityType, SplitType } from "@app/types";
 
 import { DEFAULT_SPLITS, ENTITY_TYPES, SPLIT_TYPES } from "@app/types";
 
-import { NONE_VALUE, NumberField, SelectField, TextField } from "./EntityFields";
 import { useEditEntityForm } from "./useEditEntityForm";
-import { DEFAULT_SPLIT_LABELS, ENTITY_TYPE_LABELS, SPLIT_TYPE_LABELS } from "../-utils/formatEntity";
+import { DEFAULT_SPLIT_LABELS, ENTITY_TYPE_LABELS } from "../-utils/formatEntity";
 
+import { NumberField, SelectField, TextField } from "@/components/DraftFields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,25 +15,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { SPLIT_TYPE_LABELS } from "@/lib/format";
+import { NONE_OPTION, NONE_VALUE, fromSelect, toOptions } from "@/lib/selectOptions";
 
-const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>): SelectOption[] =>
-  values.map(value => ({
-    value,
-    label: labels[value],
-  }));
-
-const NONE_OPTION: SelectOption = {
-  value: NONE_VALUE,
-  label: "None",
-};
 const TYPE_OPTIONS = toOptions(ENTITY_TYPES, ENTITY_TYPE_LABELS);
 const DEFAULT_SPLIT_OPTIONS = [NONE_OPTION, ...toOptions(DEFAULT_SPLITS, DEFAULT_SPLIT_LABELS)];
 const SPLIT_TYPE_OPTIONS = [NONE_OPTION, ...toOptions(SPLIT_TYPES, SPLIT_TYPE_LABELS)];
-
-/** Map the select's "None" sentinel back to an unset field. */
-function fromSelect<T extends string>(value: string): T | undefined {
-  return value === NONE_VALUE ? undefined : value as T;
-}
 
 interface EditEntityDialogProps {
   /** The entity to edit; the dialog is closed while undefined. */

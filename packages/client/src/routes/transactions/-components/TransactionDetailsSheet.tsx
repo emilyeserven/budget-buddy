@@ -1,8 +1,12 @@
 import type { TransactionRow } from "@app/types";
-import type { ReactNode } from "react";
 
+import { useState } from "react";
+
+import { DetailRow } from "./DetailRow";
+import { TransactionEditForm } from "./TransactionEditForm";
 import { formatSplit } from "../-utils/format";
 
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -18,7 +22,7 @@ interface TransactionDetailsSheetProps {
   onClose: () => void;
 }
 
-/** Read-only details of one transaction in a right-side drawer (issue #27). */
+/** One transaction's details in a right-side drawer (issue #27), editable via its Edit button (#5). */
 export function TransactionDetailsSheet({
   transaction, onClose,
 }: TransactionDetailsSheetProps) {
@@ -30,9 +34,47 @@ export function TransactionDetailsSheet({
       }}
     >
       <SheetContent side="right">
-        {transaction && <TransactionDetails transaction={transaction} />}
+        {transaction && (
+          <TransactionPanel
+            // Keyed so opening another transaction starts read-only with a fresh draft.
+            key={transaction.id}
+            transaction={transaction}
+          />
+        )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+function TransactionPanel({
+  transaction,
+}: { transaction: TransactionRow }) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <>
+      <SheetHeader>
+        <SheetTitle>{transaction.name}</SheetTitle>
+        <SheetDescription className="tabular-nums">{`${transaction.date} at ${transaction.time}`}</SheetDescription>
+        {!editing && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="self-start"
+            onClick={() => setEditing(true)}
+          >
+            Edit
+          </Button>
+        )}
+      </SheetHeader>
+      {editing
+        ? (
+          <TransactionEditForm
+            transaction={transaction}
+            onDone={() => setEditing(false)}
+          />
+        )
+        : <TransactionDetails transaction={transaction} />}
+    </>
   );
 }
 
@@ -40,32 +82,14 @@ function TransactionDetails({
   transaction,
 }: { transaction: TransactionRow }) {
   return (
-    <>
-      <SheetHeader>
-        <SheetTitle>{transaction.name}</SheetTitle>
-        <SheetDescription className="tabular-nums">{`${transaction.date} at ${transaction.time}`}</SheetDescription>
-      </SheetHeader>
-      <dl className="grid gap-4 px-4">
-        <DetailRow label="Total">
-          <span className="tabular-nums">{formatCurrency(transaction.total)}</span>
-        </DetailRow>
-        <DetailRow label="Account">{transaction.accountName}</DetailRow>
-        <DetailRow label="Payee">{transaction.payeeName}</DetailRow>
-        <DetailRow label="Split">{formatSplit(transaction) || "Not split"}</DetailRow>
-        <DetailRow label="Description">{transaction.description || "—"}</DetailRow>
-      </dl>
-    </>
-  );
-}
-
-function DetailRow({
-  label, children,
-}: { label: string;
-  children: ReactNode; }) {
-  return (
-    <div className="space-y-1">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
-    </div>
+    <dl className="grid gap-4 px-4">
+      <DetailRow label="Total">
+        <span className="tabular-nums">{formatCurrency(transaction.total)}</span>
+      </DetailRow>
+      <DetailRow label="Account">{transaction.accountName}</DetailRow>
+      <DetailRow label="Payee">{transaction.payeeName}</DetailRow>
+      <DetailRow label="Split">{formatSplit(transaction) || "Not split"}</DetailRow>
+      <DetailRow label="Description">{transaction.description || "—"}</DetailRow>
+    </dl>
   );
 }
