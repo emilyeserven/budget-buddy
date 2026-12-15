@@ -34,14 +34,14 @@ const COLUMNS: ColumnDef<TransactionRow>[] = [
   {
     accessorKey: "name",
     header: "Name",
+  },
+  {
+    id: "url",
+    header: "Link",
+    enableSorting: false,
     cell: ({
       row,
-    }) => (
-      <span className="inline-flex items-center gap-1.5">
-        {row.original.url && <TransactionUrlLink url={row.original.url} />}
-        {row.original.name}
-      </span>
-    ),
+    }) => (row.original.url ? <TransactionUrlLink url={row.original.url} /> : null),
   },
   {
     accessorKey: "payeeName",

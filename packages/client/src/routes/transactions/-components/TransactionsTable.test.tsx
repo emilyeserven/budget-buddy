@@ -88,8 +88,10 @@ describe("TransactionsTable", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("shows a new-tab link icon only beside a transaction with a URL, without opening the drawer", async () => {
+  it("shows a new-tab link icon in the Link column only for a transaction with a URL, without opening the drawer", async () => {
     await renderTable();
+    const headers = screen.getAllByRole("columnheader").map(header => header.textContent);
+    expect(headers.indexOf("Link")).toBe(headers.indexOf("Name") + 1);
     const links = screen.getAllByRole("link", {
       name: /in a new tab$/,
     });
