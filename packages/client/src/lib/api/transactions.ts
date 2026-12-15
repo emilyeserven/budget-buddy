@@ -11,9 +11,12 @@ import { getEntityName } from "@/lib/mockData/entityStore";
 
 /** Resolve a transaction's foreign keys into display names (server-side work once there's a server). */
 function toRow(transaction: Transaction): TransactionRow {
+  const account = MOCK_ACCOUNTS.find(candidate => candidate.id === transaction.account);
   return {
     ...transaction,
-    accountName: MOCK_ACCOUNTS.find(account => account.id === transaction.account)?.name ?? "Unknown account",
+    accountName: account?.name ?? "Unknown account",
+    owner: account?.owner ?? "",
+    ownerName: getEntityName(account?.owner) ?? "Unknown owner",
     payeeName: getEntityName(transaction.payee) ?? "Unknown payee",
     splitterName: getEntityName(transaction.splitter),
   };

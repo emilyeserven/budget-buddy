@@ -10,13 +10,13 @@ import { MultiSelectCombobox } from "@/components/MultiSelectCombobox";
 import { optionsFrom } from "@/lib/filterOptions";
 
 interface TransactionFilterBarProps {
-  /** Every transaction (unfiltered) — the source of the payee and account options. */
+  /** Every transaction (unfiltered) — the source of the payee, account and owner options. */
   transactions: TransactionRow[];
   filters: TransactionFilters;
   onChange: (filters: TransactionFilters) => void;
 }
 
-/** Payee and Account multi-select filters for the Transactions table. */
+/** Payee, Account and Owner multi-select filters for the Transactions table. */
 export function TransactionFilterBar({
   transactions, filters, onChange,
 }: TransactionFilterBarProps) {
@@ -27,6 +27,10 @@ export function TransactionFilterBar({
   );
   const accountOptions = useMemo(
     () => optionsFrom(transactions, row => row.account, row => row.accountName),
+    [transactions],
+  );
+  const ownerOptions = useMemo(
+    () => optionsFrom(transactions, row => row.owner, row => row.ownerName),
     [transactions],
   );
 
@@ -51,6 +55,15 @@ export function TransactionFilterBar({
         onChange={accounts => onChange({
           ...filters,
           accounts,
+        })}
+      />
+      <MultiSelectCombobox
+        label="Owner"
+        options={ownerOptions}
+        selected={filters.owners}
+        onChange={owners => onChange({
+          ...filters,
+          owners,
         })}
       />
     </FilterBar>
