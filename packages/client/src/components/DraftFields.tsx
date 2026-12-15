@@ -1,5 +1,5 @@
 import type { SelectOption } from "@/lib/selectOptions";
-import type { ReactNode } from "react";
+import type { HTMLInputTypeAttribute, ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,17 +60,20 @@ function FieldShell({
 
 interface TextFieldProps extends BaseFieldProps {
   value: string;
+  /** The input's `type`, e.g. `"url"`. */
+  type?: HTMLInputTypeAttribute;
   onChange: (value: string) => void;
   onBlur?: () => void;
 }
 
 export function TextField({
-  value, onChange, onBlur, ...shell
+  value, type, onChange, onBlur, ...shell
 }: TextFieldProps) {
   return (
     <FieldShell {...shell}>
       <Input
         {...controlProps(shell.id, shell.error)}
+        type={type}
         value={value}
         onChange={event => onChange(event.target.value)}
         onBlur={onBlur}
@@ -81,7 +84,7 @@ export function TextField({
 
 export function TextareaField({
   value, onChange, onBlur, ...shell
-}: TextFieldProps) {
+}: Omit<TextFieldProps, "type">) {
   return (
     <FieldShell {...shell}>
       <Textarea

@@ -23,7 +23,7 @@ interface TransactionEditFormProps {
 }
 
 /**
- * The details drawer in edit mode (issue #5): name, payee, split and description are editable; the
+ * The details drawer in edit mode (issue #5): name, payee, split, URL and description are editable; the
  * imported date, time, total and account stay read-only. Changed fields are shaded until Save.
  */
 export function TransactionEditForm({
@@ -84,6 +84,20 @@ export function TransactionEditForm({
           form={form}
           splitterOptions={[NONE_OPTION, ...entityOptions]}
         />
+        <form.Field name="url">
+          {field => (
+            <TextField
+              id="transaction-url"
+              label="URL"
+              type="url"
+              value={field.state.value}
+              changed={!field.state.meta.isDefaultValue}
+              error={firstError(field.state.meta.errors)}
+              onChange={field.handleChange}
+              onBlur={field.handleBlur}
+            />
+          )}
+        </form.Field>
         <form.Field name="description">
           {field => (
             <TextareaField

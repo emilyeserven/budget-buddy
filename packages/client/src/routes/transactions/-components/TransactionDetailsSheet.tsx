@@ -90,6 +90,20 @@ function TransactionDetails({
       <DetailRow label="Owner">{transaction.ownerName}</DetailRow>
       <DetailRow label="Payee">{transaction.payeeName}</DetailRow>
       <DetailRow label="Split">{formatSplit(transaction) || "Not split"}</DetailRow>
+      <DetailRow label="URL">
+        {transaction.url
+          ? (
+            <a
+              href={transaction.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="break-all text-primary underline underline-offset-4"
+            >
+              {transaction.url}
+            </a>
+          )
+          : "—"}
+      </DetailRow>
       <DetailRow label="Description">{transaction.description || "—"}</DetailRow>
     </dl>
   );
