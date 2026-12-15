@@ -130,21 +130,8 @@ console.log(
 try {
   await run("docker", ["compose", "up", "--wait", "db"], env);
   await run("pnpm", ["--filter=@app/middleware", "run", "push:dev"], env);
-  await run(
-    "pnpm",
-    [
-      "exec",
-      "concurrently",
-      "-n",
-      "types,server,ui",
-      "-c",
-      "yellow,blue,green",
-      "pnpm --filter=@app/types --stream run dev",
-      "pnpm --filter=@app/middleware --stream run dev",
-      "pnpm --filter=@app/client --stream run dev",
-    ],
-    env,
-  );
+  // The concurrently invocation lives in the `dev:apps` script (also runnable on its own).
+  await run("pnpm", ["run", "dev:apps"], env);
 }
 catch (err) {
   console.error(`[dev] ${err.message}`);
