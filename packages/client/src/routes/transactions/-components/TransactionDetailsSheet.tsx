@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { DetailRow } from "./DetailRow";
 import { TransactionEditForm } from "./TransactionEditForm";
-import { formatSplit } from "../-utils/format";
+import { formatSplit, urlDomain } from "../-utils/format";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -97,9 +97,10 @@ function TransactionDetails({
               href={transaction.url}
               target="_blank"
               rel="noopener noreferrer"
+              title={transaction.url}
               className="break-all text-primary underline underline-offset-4"
             >
-              {transaction.url}
+              {urlDomain(transaction.url)}
             </a>
           )
           : "—"}

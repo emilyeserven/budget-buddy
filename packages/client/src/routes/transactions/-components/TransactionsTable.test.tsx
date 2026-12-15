@@ -81,6 +81,9 @@ describe("TransactionsTable", () => {
     expect(within(drawer).getByText("Riverside Power")).toBeInTheDocument();
     expect(within(drawer).getByText("40% w/ Alex")).toBeInTheDocument();
     expect(within(drawer).getByText("-$84.50")).toBeInTheDocument();
+    expect(within(drawer).getByRole("link", {
+      name: "example.com",
+    })).toHaveAttribute("href", "https://example.com/billing/statements/2026-11");
 
     fireEvent.click(within(drawer).getByRole("button", {
       name: "Close",
