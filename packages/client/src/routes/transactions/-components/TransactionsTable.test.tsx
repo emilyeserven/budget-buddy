@@ -81,11 +81,31 @@ describe("TransactionsTable", () => {
     expect(within(drawer).getByText("Riverside Power")).toBeInTheDocument();
     expect(within(drawer).getByText("40% w/ Alex")).toBeInTheDocument();
     expect(within(drawer).getByText("-$84.50")).toBeInTheDocument();
+    expect(within(drawer).getByRole("link", {
+      name: "example.com",
+    })).toHaveAttribute("href", "https://example.com/billing/statements/2026-11");
 
     fireEvent.click(within(drawer).getByRole("button", {
       name: "Close",
     }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("shows the URL's domain in the Link column as a new-tab link, without opening the drawer", async () => {
+    await renderTable();
+    const headers = screen.getAllByRole("columnheader").map(header => header.textContent);
+    expect(headers.indexOf("Link")).toBe(headers.indexOf("Name") + 1);
+    expect(screen.getAllByRole("link", {
+      name: "example.com",
+    })).toHaveLength(countWhere(t => t.url !== undefined));
+    const link = screen.getByRole("link", {
+      name: "example.com",
+    });
+    expect(link).toHaveAttribute("href", "https://example.com/billing/statements/2026-11");
+    expect(link).toHaveAttribute("target", "_blank");
+
+    fireEvent.click(link);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("shows \"Not split\" and the description for an unsplit transaction", async () => {

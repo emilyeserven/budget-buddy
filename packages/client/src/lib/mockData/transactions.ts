@@ -29,6 +29,7 @@ export const MOCK_TRANSACTIONS: Transaction[] = [
     splitType: "percent",
     splitValue: 40,
     payee: MOCK_IDS.power,
+    url: "https://example.com/billing/statements/2026-11",
   },
   {
     id: "00000000-0000-4000-8000-000000001003",

@@ -18,13 +18,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** A transaction split 40% with another entity, with a description. */
+/** A transaction split 40% with another entity, with a description and an order-page URL. */
 export const Split: Story = {
   args: {
     transaction: makeTransactionRow({
       name: "Electric bill",
       total: -84.5,
       description: "November statement",
+      url: "https://example.com/orders/1234",
       splitterName: "Alex",
       splitType: "percent",
       splitValue: 40,
@@ -32,7 +33,7 @@ export const Split: Story = {
   },
 };
 
-/** An unsplit transaction with no description; those rows show placeholders. */
+/** An unsplit transaction with no description or URL; those rows show placeholders. */
 export const Unsplit: Story = {
   args: {
     transaction: makeTransactionRow({

@@ -11,6 +11,7 @@ const split = makeTransaction({
   splitType: "percent",
   splitValue: 40,
   description: "November",
+  url: "https://example.com/orders/1234",
 });
 
 const issuePaths = (values: ReturnType<typeof toFormValues>) =>
@@ -20,12 +21,14 @@ describe("toFormValues", () => {
   it("uses the None sentinel and an empty description for unset fields", () => {
     const values = toFormValues(makeTransaction({
       description: undefined,
+      url: undefined,
       splitter: undefined,
       splitType: undefined,
       splitValue: undefined,
     }));
     expect(values).toMatchObject({
       description: "",
+      url: "",
       splitter: NONE_VALUE,
       splitType: NONE_VALUE,
       splitValue: undefined,
@@ -43,6 +46,20 @@ describe("transactionFormSchema", () => {
       ...toFormValues(split),
       name: "   ",
     })).toEqual(["name"]);
+  });
+
+  it.each(["", "http://example.com", "  https://example.com/orders/1  "])("accepts the URL %j", (url) => {
+    expect(issuePaths({
+      ...toFormValues(split),
+      url,
+    })).toEqual([]);
+  });
+
+  it.each(["not a url", "javascript:alert(1)", "ftp://example.com/file"])("rejects the URL %j", (url) => {
+    expect(issuePaths({
+      ...toFormValues(split),
+      url,
+    })).toEqual(["url"]);
   });
 
   it("requires a split type and value once there's a splitter", () => {
@@ -74,20 +91,32 @@ describe("toTransactionUpdate", () => {
     });
   });
 
+  it("sends a trimmed URL", () => {
+    expect(toTransactionUpdate(split, {
+      ...toFormValues(split),
+      url: "  https://example.com/orders/5678 ",
+    })).toEqual({
+      id: split.id,
+      url: "https://example.com/orders/5678",
+    });
+  });
+
   it("sends nothing for a field edited back to its saved value", () => {
     expect(toTransactionUpdate(split, toFormValues(split))).toEqual({
       id: split.id,
     });
   });
 
-  it("unsets the split and a blanked description", () => {
+  it("unsets the split and a blanked description and URL", () => {
     expect(toTransactionUpdate(split, {
       ...toFormValues(split),
       description: " ",
+      url: " ",
       splitter: NONE_VALUE,
     })).toEqual({
       id: split.id,
       description: undefined,
+      url: undefined,
       splitter: undefined,
       splitType: undefined,
       splitValue: undefined,

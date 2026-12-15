@@ -13,6 +13,8 @@ export interface Transaction {
   /** Account id that owns the transaction. */
   account: string;
   description?: string;
+  /** A link for the transaction, e.g. its order page or receipt (http/https only). */
+  url?: string;
   /** Entity id the transaction is split with. */
   splitter?: string;
   splitType?: SplitType;
@@ -33,7 +35,7 @@ export interface TransactionRow extends Transaction {
 }
 
 /** Transaction fields a user can edit; the imported ones (date, time, total, account) are fixed. */
-export type EditableTransactionField = "name" | "payee" | "description" | "splitter" | "splitType" | "splitValue";
+export type EditableTransactionField = "name" | "payee" | "description" | "url" | "splitter" | "splitType" | "splitValue";
 
 /** A partial edit of one transaction, keyed by id. */
 export type TransactionUpdate = Pick<Transaction, "id"> & Partial<Pick<Transaction, EditableTransactionField>>;

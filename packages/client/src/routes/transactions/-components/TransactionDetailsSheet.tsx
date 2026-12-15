@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { DetailRow } from "./DetailRow";
 import { TransactionEditForm } from "./TransactionEditForm";
+import { TransactionUrlLink } from "./TransactionUrlLink";
 import { formatSplit } from "../-utils/format";
 
 import { Button } from "@/components/ui/button";
@@ -90,6 +91,9 @@ function TransactionDetails({
       <DetailRow label="Owner">{transaction.ownerName}</DetailRow>
       <DetailRow label="Payee">{transaction.payeeName}</DetailRow>
       <DetailRow label="Split">{formatSplit(transaction) || "Not split"}</DetailRow>
+      <DetailRow label="URL">
+        {transaction.url ? <TransactionUrlLink url={transaction.url} /> : "—"}
+      </DetailRow>
       <DetailRow label="Description">{transaction.description || "—"}</DetailRow>
     </dl>
   );
