@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { Link } from "@tanstack/react-router";
 
+import { TransactionDetailsSheet } from "./TransactionDetailsSheet";
 import { TransactionFilterBar } from "./TransactionFilterBar";
 import { NO_TRANSACTION_FILTERS, filterTransactions, isTransactionFiltered } from "../-utils/filterTransactions";
 import { formatSplit } from "../-utils/format";
@@ -65,8 +66,8 @@ const COLUMNS: ColumnDef<TransactionRow>[] = [
 const NO_TRANSACTIONS: TransactionRow[] = [];
 
 /**
- * Every ingested transaction in one sortable table, filterable by payee and account. Data is MOCKED
- * for now (issue #1).
+ * Every ingested transaction in one sortable table, filterable by payee and account; click a row to
+ * see its details in a drawer. Data is MOCKED for now (issue #1).
  */
 export function TransactionsTable() {
   const {
@@ -74,6 +75,9 @@ export function TransactionsTable() {
   } = useTransactions();
   const [filters, setFilters] = useState(NO_TRANSACTION_FILTERS);
   const visible = useMemo(() => filterTransactions(transactions, filters), [transactions, filters]);
+  const [selectedId, setSelectedId] = useState<string>();
+  // Looked up in the unfiltered list so the drawer stays open when the filters change.
+  const selected = transactions.find(transaction => transaction.id === selectedId);
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
@@ -98,10 +102,15 @@ export function TransactionsTable() {
               columns={COLUMNS}
               data={visible}
               sortable
+              onRowClick={row => setSelectedId(row.id)}
               emptyMessage={isTransactionFiltered(filters) ? "No transactions match these filters." : "No transactions yet."}
             />
           </>
         )}
+      <TransactionDetailsSheet
+        transaction={selected}
+        onClose={() => setSelectedId(undefined)}
+      />
     </div>
   );
 }
