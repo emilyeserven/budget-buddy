@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { TransactionsTable } from "./TransactionsTable";
@@ -61,5 +61,32 @@ describe("TransactionsTable", () => {
       name: "Clear",
     }));
     expect(screen.getAllByRole("row")).toHaveLength(MOCK_TRANSACTIONS.length + 1);
+  });
+
+  it("opens a transaction's details in a drawer and closes it", async () => {
+    await renderTable();
+    fireEvent.click(screen.getByText("Electric bill"));
+    const drawer = await screen.findByRole("dialog", {
+      name: "Electric bill",
+    });
+    expect(within(drawer).getByText("Everyday Checking")).toBeInTheDocument();
+    expect(within(drawer).getByText("Riverside Power")).toBeInTheDocument();
+    expect(within(drawer).getByText("40% w/ Alex")).toBeInTheDocument();
+    expect(within(drawer).getByText("-$84.50")).toBeInTheDocument();
+
+    fireEvent.click(within(drawer).getByRole("button", {
+      name: "Close",
+    }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("shows \"Not split\" and the description for an unsplit transaction", async () => {
+    await renderTable();
+    fireEvent.click(screen.getByText("Paycheck"));
+    const drawer = await screen.findByRole("dialog", {
+      name: "Paycheck",
+    });
+    expect(within(drawer).getByText("Not split")).toBeInTheDocument();
+    expect(within(drawer).getByText("Direct deposit")).toBeInTheDocument();
   });
 });
