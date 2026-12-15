@@ -60,6 +60,12 @@ pnpm dev          # starts Postgres (docker compose), pushes the schema, runs al
 - API: http://localhost:3001 — Swagger UI at http://localhost:3001/docs
 - Storybook: `pnpm --filter=@app/client storybook` → http://localhost:6006
 
+**Running several checkouts at once (git worktrees).** `pnpm dev` picks the first free *port slot*
+and prints it on start: slot 0 is the ports above, slot *n* adds 10·*n* to each (Postgres 5432,
+API 3001, client 5173 → 5442 / 3011 / 5183 for slot 1). Each checkout already gets its own Compose
+project, so its own Postgres container and volume. Set `DEV_PORT_SLOT=<n>` to pin a checkout to a
+slot. Running a single package's `dev` script directly still uses the slot-0 ports.
+
 ### Useful commands
 
 ```bash

@@ -41,7 +41,8 @@ Build order: types → middleware → client. The gateway has no build step.
 ## Key commands
 
 ```
-pnpm dev              # Postgres (docker compose) + schema push + all packages concurrently
+pnpm dev              # Postgres (docker compose) + schema push + all packages concurrently;
+                      # scripts/dev.mjs picks a free port slot so worktrees can run side by side
 pnpm build            # build types → middleware → client
 pnpm test             # run all tests
 pnpm typecheck        # strict type checks

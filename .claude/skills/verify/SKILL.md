@@ -81,6 +81,10 @@ pnpm --filter=@app/middleware dev   # API on :3001 (health: GET /healthz)
 pnpm --filter=@app/client dev       # Vite on :5173, proxies /api to :3001
 ```
 
+If another checkout already holds those ports, run the API with `PORT=<api>` and the client with
+`API_PORT=<api> CLIENT_PORT=<client>` (the root `pnpm dev` does this automatically and prints the
+port slot it chose).
+
 There is no boot seed — the database starts empty. Without the `S3_*` vars, `/api/files` returns 503;
 that's expected noise.
 
