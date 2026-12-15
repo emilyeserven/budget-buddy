@@ -4,6 +4,7 @@ import { fn, userEvent, within } from "storybook/test";
 
 import { TransactionDetailsSheet } from "./TransactionDetailsSheet";
 
+import { MOCK_IDS } from "@/lib/mockData/ids";
 import { makeTransactionRow } from "@/test-utils/factories";
 
 const meta = {
@@ -26,6 +27,9 @@ export const Split: Story = {
       total: -84.5,
       description: "November statement",
       url: "https://example.com/orders/1234",
+      owner: MOCK_IDS.me,
+      ownerName: "Me",
+      splitter: MOCK_IDS.alex,
       splitterName: "Alex",
       splitType: "percent",
       splitValue: 40,
@@ -44,7 +48,10 @@ export const Unsplit: Story = {
   },
 };
 
-/** Edit mode (opened by the play function clicking Edit): changed fields are shaded until Save. */
+/**
+ * Edit mode (opened by the play function clicking Edit): changed fields are shaded until Save. The 40%
+ * split shows as a Custom percentage with an "Alex owes Me" summary.
+ */
 export const Editing: Story = {
   args: Split.args,
   play: async ({

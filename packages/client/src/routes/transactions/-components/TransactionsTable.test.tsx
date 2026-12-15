@@ -189,25 +189,29 @@ describe("TransactionsTable", () => {
       })).toBeDisabled();
     });
 
-    it("clearing the splitter clears and disables the split type and value", async () => {
+    it("clearing the splitter hides the split share and saves the transaction unsplit", async () => {
       const drawer = await openEditor("Electric bill");
-      const splitValue = within(drawer).getByLabelText("Split value");
-      expect(splitValue).toHaveValue(40);
+      expect(within(drawer).getByRole("radio", {
+        name: "Custom (40%)",
+      })).toHaveAttribute("aria-checked", "true");
+      expect(await within(drawer).findByText("Alex owes Me 40% ($33.80)")).toBeInTheDocument();
 
-      fireEvent.keyDown(within(drawer).getByRole("combobox", {
+      fireEvent.click(within(drawer).getByRole("combobox", {
         name: "Split with",
-      }), {
-        key: "Enter",
-      });
+      }));
       fireEvent.click(await screen.findByRole("option", {
         name: "None",
       }));
 
-      await waitFor(() => expect(splitValue).toBeDisabled());
-      expect(splitValue).toHaveValue(null);
-      expect(within(drawer).getByRole("combobox", {
-        name: "Split type",
-      })).toHaveTextContent("None");
+      await waitFor(() => expect(within(drawer).queryByRole("radio", {
+        name: /^Custom/,
+      })).not.toBeInTheDocument());
+      expect(within(drawer).queryByText(/owes/)).not.toBeInTheDocument();
+
+      fireEvent.click(within(drawer).getByRole("button", {
+        name: "Save",
+      }));
+      await waitFor(() => expect(screen.queryByText("40% w/ Alex")).not.toBeInTheDocument());
     });
   });
 });
