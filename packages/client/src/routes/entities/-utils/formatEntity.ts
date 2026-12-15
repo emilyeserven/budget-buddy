@@ -1,4 +1,4 @@
-import type { DefaultSplit, Entity, EntityType, SplitType } from "@app/types";
+import type { DefaultSplit, Entity, EntityType } from "@app/types";
 
 import { formatCurrency } from "@/lib/format";
 
@@ -14,11 +14,6 @@ export const DEFAULT_SPLIT_LABELS: Record<DefaultSplit, string> = {
   half: "Half",
   all: "All",
   special: "Special",
-};
-
-export const SPLIT_TYPE_LABELS: Record<SplitType, string> = {
-  fixed: "Fixed amount",
-  percent: "Percent",
 };
 
 /** Describe a special split's value, e.g. `40%` or `$5.00`; empty when unset. */

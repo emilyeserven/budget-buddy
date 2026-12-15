@@ -1,29 +1,38 @@
+import type { SelectOption } from "@/lib/selectOptions";
 import type { ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-/** Select value standing in for "no value" — Radix Select items can't use an empty string. */
-export const NONE_VALUE = "__none__";
+/**
+ * Labelled form fields for draft-then-Save editors (the edit-entity dialog, the transaction drawer):
+ * a field holding an unsaved edit is shaded until it's saved or reverted.
+ */
 
-export interface SelectOption {
-  value: string;
-  label: string;
-}
-
-interface FieldShellProps {
+interface BaseFieldProps {
   id: string;
   label: string;
   /** Shades the field (and sets `data-changed`) while it holds an unsaved edit. */
   changed: boolean;
-  children: ReactNode;
+  /** Validation message shown under the field; marks the control `aria-invalid`. */
+  error?: string;
+}
+
+/** The props every control gets: its id plus the error wiring. */
+function controlProps(id: string, error: string | undefined) {
+  return {
+    "id": id,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `${id}-error` : undefined,
+  };
 }
 
 function FieldShell({
-  id, label, changed, children,
-}: FieldShellProps) {
+  id, label, changed, error, children,
+}: BaseFieldProps & { children: ReactNode }) {
   return (
     <div
       data-changed={changed || undefined}
@@ -37,57 +46,69 @@ function FieldShell({
     >
       <Label htmlFor={id}>{label}</Label>
       {children}
+      {error && (
+        <p
+          id={`${id}-error`}
+          className="text-sm text-destructive"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-interface TextFieldProps {
-  id: string;
-  label: string;
+interface TextFieldProps extends BaseFieldProps {
   value: string;
-  changed: boolean;
   onChange: (value: string) => void;
+  onBlur?: () => void;
 }
 
 export function TextField({
-  id, label, value, changed, onChange,
+  value, onChange, onBlur, ...shell
 }: TextFieldProps) {
   return (
-    <FieldShell
-      id={id}
-      label={label}
-      changed={changed}
-    >
+    <FieldShell {...shell}>
       <Input
-        id={id}
+        {...controlProps(shell.id, shell.error)}
         value={value}
         onChange={event => onChange(event.target.value)}
+        onBlur={onBlur}
       />
     </FieldShell>
   );
 }
 
-interface NumberFieldProps {
-  id: string;
-  label: string;
+export function TextareaField({
+  value, onChange, onBlur, ...shell
+}: TextFieldProps) {
+  return (
+    <FieldShell {...shell}>
+      <Textarea
+        {...controlProps(shell.id, shell.error)}
+        value={value}
+        onChange={event => onChange(event.target.value)}
+        onBlur={onBlur}
+      />
+    </FieldShell>
+  );
+}
+
+interface NumberFieldProps extends BaseFieldProps {
   value: number | undefined;
-  changed: boolean;
   disabled?: boolean;
   onChange: (value: number | undefined) => void;
+  onBlur?: () => void;
 }
 
 /** A numeric input; clearing it yields `undefined`. */
 export function NumberField({
-  id, label, value, changed, disabled, onChange,
+  value, disabled, onChange, onBlur, ...shell
 }: NumberFieldProps) {
   return (
-    <FieldShell
-      id={id}
-      label={label}
-      changed={changed}
-    >
+    <FieldShell {...shell}>
       <Input
-        id={id}
+        {...controlProps(shell.id, shell.error)}
         type="number"
         step="any"
         className="tabular-nums"
@@ -97,37 +118,31 @@ export function NumberField({
           const raw = event.target.value;
           onChange(raw === "" ? undefined : Number(raw));
         }}
+        onBlur={onBlur}
       />
     </FieldShell>
   );
 }
 
-interface SelectFieldProps {
-  id: string;
-  label: string;
+interface SelectFieldProps extends BaseFieldProps {
   value: string;
   options: SelectOption[];
-  changed: boolean;
   disabled?: boolean;
   onChange: (value: string) => void;
 }
 
 export function SelectField({
-  id, label, value, options, changed, disabled, onChange,
+  value, options, disabled, onChange, ...shell
 }: SelectFieldProps) {
   return (
-    <FieldShell
-      id={id}
-      label={label}
-      changed={changed}
-    >
+    <FieldShell {...shell}>
       <Select
         value={value}
         disabled={disabled}
         onValueChange={onChange}
       >
         <SelectTrigger
-          id={id}
+          {...controlProps(shell.id, shell.error)}
           className="w-full"
         >
           <SelectValue />

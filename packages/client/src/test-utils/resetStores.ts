@@ -1,4 +1,5 @@
 import { resetEntityStore } from "@/lib/mockData/entityStore";
+import { resetTransactionStore } from "@/lib/mockData/transactionStore";
 import { setCurrentNotificationPage } from "@/lib/notificationPage";
 import { __resetPwaForTests } from "@/lib/pwa";
 import { useCsvFormatStore } from "@/stores/csvFormatStore";
@@ -37,6 +38,9 @@ registerReset(__resetPwaForTests);
 
 // `lib/mockData/entityStore`'s mutable mock entity list — restore the seed data.
 registerReset(resetEntityStore);
+
+// `lib/mockData/transactionStore`'s mutable mock transaction list — restore the seed data.
+registerReset(resetTransactionStore);
 
 /** Every zustand store tests can mutate. Add a new store here in the same change that creates it. */
 const RESETTABLE_STORES: ResettableStore<never>[] = [

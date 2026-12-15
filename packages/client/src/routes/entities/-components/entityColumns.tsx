@@ -4,9 +4,10 @@ import type { ColumnDef } from "@tanstack/react-table";
 import {
   DEFAULT_SPLIT_LABELS,
   ENTITY_TYPE_LABELS,
-  SPLIT_TYPE_LABELS,
   formatSplitValue,
 } from "../-utils/formatEntity";
+
+import { SPLIT_TYPE_LABELS } from "@/lib/format";
 
 /** Read-only column defs for the Entities table; `entities` resolves a default splitter's name. */
 export function buildEntityColumns(entities: Entity[]): ColumnDef<Entity>[] {

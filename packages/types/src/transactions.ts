@@ -31,3 +31,9 @@ export interface TransactionRow extends Transaction {
   payeeName: string;
   splitterName?: string;
 }
+
+/** Transaction fields a user can edit; the imported ones (date, time, total, account) are fixed. */
+export type EditableTransactionField = "name" | "payee" | "description" | "splitter" | "splitType" | "splitValue";
+
+/** A partial edit of one transaction, keyed by id. */
+export type TransactionUpdate = Pick<Transaction, "id"> & Partial<Pick<Transaction, EditableTransactionField>>;
