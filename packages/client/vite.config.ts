@@ -105,10 +105,13 @@ export default defineConfig({
       },
     }),
   ],
+  // `pnpm dev` (scripts/dev.mjs) picks a free port slot per checkout so worktrees can run side by
+  // side; strictPort makes a collision fail loudly instead of drifting off the announced port.
   server: {
-    port: 5173,
+    port: Number(process.env.CLIENT_PORT ?? 5173),
+    strictPort: process.env.CLIENT_PORT !== undefined,
     proxy: {
-      "/api": "http://localhost:3001",
+      "/api": `http://localhost:${process.env.API_PORT ?? 3001}`,
     },
   },
   test: {
