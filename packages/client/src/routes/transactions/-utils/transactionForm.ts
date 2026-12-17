@@ -7,14 +7,12 @@ import type {
   TransactionUpdate,
 } from "@app/types";
 
-import { SPLIT_TYPES } from "@app/types";
+import { SPLIT_TYPES, round2, shareAmount } from "@app/types";
 import { z } from "zod";
 
 import {
   evenShares,
   isEvenSplit,
-  round2,
-  shareAmount,
   sharesAddUp,
 } from "./splitShares";
 

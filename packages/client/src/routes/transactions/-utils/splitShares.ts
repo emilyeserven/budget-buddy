@@ -1,5 +1,7 @@
 import type { SplitType, TransactionSplit } from "@app/types";
 
+import { round2, shareAmount, toCents } from "@app/types";
+
 /**
  * Pure math behind a split between several people (issue #35): each person's share is a percentage
  * of the transaction total or a fixed amount, and together the shares must add up to the total.
@@ -11,21 +13,6 @@ export interface ShareDraft {
   entity: string;
   type: SplitType;
   value?: number;
-}
-
-const toCents = (amount: number) => Math.round(amount * 100);
-
-export const round2 = (value: number) => toCents(value) / 100;
-
-/** The amount a share works out to (a blank value counts as nothing). */
-export function shareAmount(
-  share: Pick<ShareDraft, "type" | "value">,
-  total: number,
-): number {
-  if (share.value === undefined) return 0;
-  return share.type === "percent"
-    ? (Math.abs(total) * share.value) / 100
-    : share.value;
 }
 
 /** The sum of every share's amount. */

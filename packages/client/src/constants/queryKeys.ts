@@ -14,3 +14,5 @@ export const ENTITIES_QUERY_KEY = ["entities"] as const;
 export const ACCOUNTS_QUERY_KEY = ["accounts"] as const;
 
 export const INSTITUTIONS_QUERY_KEY = ["institutions"] as const;
+
+export const BALANCES_QUERY_KEY = ["balances"] as const;

@@ -2,12 +2,12 @@ import type { TransactionForm } from "./useEditTransactionForm";
 import type { ShareDraft } from "../-utils/splitShares";
 import type { SplitType, TransactionRow } from "@app/types";
 
+import { shareAmount } from "@app/types";
 import { CheckCircle2Icon, XCircleIcon } from "lucide-react";
 
 import {
   convertShare,
   evenShares,
-  shareAmount,
   sharesAddUp,
   sharesTotal,
 } from "../-utils/splitShares";

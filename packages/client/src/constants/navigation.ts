@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-import { Building2, Home, Landmark, List, Receipt, Settings, Split, Upload, Users } from "lucide-react";
+import { Building2, Home, Landmark, List, Receipt, Scale, Settings, Split, Upload, Users } from "lucide-react";
 
 export interface NavItem {
   to: string;
@@ -24,6 +24,11 @@ export const NAV_ITEMS: NavItem[] = [
     to: "/transactions",
     label: "Transactions",
     icon: Receipt,
+  },
+  {
+    to: "/balances",
+    label: "Balances",
+    icon: Scale,
   },
   {
     to: "/entities",
