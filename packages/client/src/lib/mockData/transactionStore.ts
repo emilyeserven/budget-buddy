@@ -13,17 +13,14 @@ export function getTransactions(): Transaction[] {
   return transactions;
 }
 
-/** Merge one update into its transaction, dropping the split fields once nobody splits it. */
+/** Merge one update into its transaction, dropping the split once nobody shares it. */
 function applyUpdate(transaction: Transaction, update: TransactionUpdate): Transaction {
   // An `undefined` in the update means "unset", so drop those keys rather than storing them.
   const merged = Object.fromEntries(Object.entries({
     ...transaction,
     ...update,
   }).filter(([, value]) => value !== undefined)) as unknown as Transaction;
-  if (merged.splitter === undefined) {
-    delete merged.splitType;
-    delete merged.splitValue;
-  }
+  if (merged.splits?.length === 0) delete merged.splits;
   return merged;
 }
 

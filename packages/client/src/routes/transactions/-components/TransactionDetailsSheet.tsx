@@ -5,7 +5,7 @@ import { useState } from "react";
 import { DetailRow } from "./DetailRow";
 import { TransactionEditForm } from "./TransactionEditForm";
 import { TransactionUrlLink } from "./TransactionUrlLink";
-import { formatSplit } from "../-utils/format";
+import { formatSplit, splitBreakdown } from "../-utils/format";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -90,11 +90,38 @@ function TransactionDetails({
       <DetailRow label="Account">{transaction.accountName}</DetailRow>
       <DetailRow label="Owner">{transaction.ownerName}</DetailRow>
       <DetailRow label="Payee">{transaction.payeeName}</DetailRow>
-      <DetailRow label="Split">{formatSplit(transaction) || "Not split"}</DetailRow>
+      <DetailRow label="Split">
+        {formatSplit(transaction) || "Not split"}
+        <SplitBreakdown transaction={transaction} />
+      </DetailRow>
       <DetailRow label="URL">
         {transaction.url ? <TransactionUrlLink url={transaction.url} /> : "—"}
       </DetailRow>
       <DetailRow label="Description">{transaction.description || "—"}</DetailRow>
     </dl>
+  );
+}
+
+/** Each person's amount, listed under the split when several people share the transaction. */
+function SplitBreakdown({
+  transaction,
+}: { transaction: TransactionRow }) {
+  const shares = splitBreakdown(transaction);
+  if (shares.length === 0) return null;
+  return (
+    <ul
+      aria-label="Split shares"
+      className="mt-1 space-y-0.5 text-muted-foreground"
+    >
+      {shares.map(share => (
+        <li
+          key={share.name}
+          className="flex justify-between gap-4"
+        >
+          <span>{share.name}</span>
+          <span className="tabular-nums">{formatCurrency(share.amount)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

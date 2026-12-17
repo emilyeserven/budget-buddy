@@ -20,7 +20,10 @@ function toRow(transaction: Transaction): TransactionRow {
     owner: account?.owner ?? "",
     ownerName: getEntityName(account?.owner) ?? "Unknown owner",
     payeeName: getEntityName(transaction.payee) ?? "Unknown payee",
-    splitterName: getEntityName(transaction.splitter),
+    splits: transaction.splits?.map(split => ({
+      ...split,
+      entityName: getEntityName(split.entity) ?? "Unknown",
+    })),
   };
 }
 

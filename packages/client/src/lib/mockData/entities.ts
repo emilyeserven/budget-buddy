@@ -3,7 +3,7 @@ import type { Entity } from "@app/types";
 import { MOCK_IDS } from "./ids";
 
 /**
- * Mock entities: household members, institutions, merchants, and an employer.
+ * Mock entities: household members, a friend, institutions, merchants, and an employer.
  * Static dummy data for the mocked CSV-import flow (issue #1), served by `lib/api/transactions.ts`.
  * Nothing is read from an uploaded file or persisted; all names and amounts are invented.
  */
@@ -17,6 +17,11 @@ export const MOCK_ENTITIES: Entity[] = [
     id: MOCK_IDS.alex,
     name: "Alex",
     type: "household",
+  },
+  {
+    id: MOCK_IDS.jordan,
+    name: "Jordan",
+    type: "friend",
   },
   {
     id: MOCK_IDS.bank,

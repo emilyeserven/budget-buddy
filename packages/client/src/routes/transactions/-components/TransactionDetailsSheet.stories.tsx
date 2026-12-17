@@ -5,7 +5,7 @@ import { fn, userEvent, within } from "storybook/test";
 import { TransactionDetailsSheet } from "./TransactionDetailsSheet";
 
 import { MOCK_IDS } from "@/lib/mockData/ids";
-import { makeTransactionRow } from "@/test-utils/factories";
+import { makeTransactionRow, makeTransactionSplit } from "@/test-utils/factories";
 
 const meta = {
   title: "Components/TransactionDetailsSheet",
@@ -29,11 +29,55 @@ export const Split: Story = {
       url: "https://example.com/orders/1234",
       owner: MOCK_IDS.me,
       ownerName: "Me",
-      splitter: MOCK_IDS.alex,
-      splitterName: "Alex",
-      splitType: "percent",
-      splitValue: 40,
+      splits: [makeTransactionSplit({
+        entity: MOCK_IDS.alex,
+        entityName: "Alex",
+        value: 40,
+      })],
     }),
+  },
+};
+
+/** A transaction shared unevenly between the owner, Alex and Jordan: each person's amount is listed. */
+export const MultiSplit: Story = {
+  args: {
+    transaction: makeTransactionRow({
+      name: "Party supplies",
+      total: -300,
+      owner: MOCK_IDS.me,
+      ownerName: "Me",
+      splits: [
+        makeTransactionSplit({
+          entity: MOCK_IDS.me,
+          entityName: "Me",
+          value: 50,
+        }),
+        makeTransactionSplit({
+          entity: MOCK_IDS.alex,
+          entityName: "Alex",
+          value: 25,
+        }),
+        makeTransactionSplit({
+          entity: MOCK_IDS.jordan,
+          entityName: "Jordan",
+          type: "fixed",
+          value: 75,
+        }),
+      ],
+    }),
+  },
+};
+
+/** Editing the uneven three-way split: "Split Evenly" is off, so the share table is open and balanced. */
+export const EditingMultiSplit: Story = {
+  args: MultiSplit.args,
+  play: async ({
+    canvasElement,
+  }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("button", {
+      name: "Edit",
+    }));
   },
 };
 

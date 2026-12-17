@@ -14,7 +14,11 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { controlProps } from "@/lib/fieldControlProps";
 import { matchLabel } from "@/lib/matchLabel";
 import { NONE_OPTION } from "@/lib/selectOptions";
@@ -25,31 +29,43 @@ export interface ComboboxGroup {
   options: SelectOption[];
 }
 
-interface ComboboxFieldProps {
+interface MultiComboboxFieldProps {
   id: string;
   label: string;
-  /** The picked option's value, or `NONE_VALUE`. */
-  value: string;
+  /** The picked options' values, in the order they were picked; empty for none. */
+  value: string[];
   /** Option groups, listed in order under their headings, after a leading "None" item. */
   groups: ComboboxGroup[];
   /** Shades the field while it holds an unsaved edit. */
   changed: boolean;
   error?: string;
-  onChange: (value: string) => void;
+  onChange: (value: string[]) => void;
 }
 
 /**
- * A labelled, searchable single-select for the draft-then-Save editors: a trigger showing the picked
- * label that opens grouped options. Picking an option (or "None") closes the list.
+ * A labelled, searchable multi-select for the draft-then-Save editors: a trigger listing the picked
+ * labels that opens grouped options. Picking an option toggles it and keeps the list open; "None"
+ * clears every pick and closes it.
  */
-export function ComboboxField({
-  value, groups, onChange, ...shell
-}: ComboboxFieldProps) {
+export function MultiComboboxField({
+  value,
+  groups,
+  onChange,
+  ...shell
+}: MultiComboboxFieldProps) {
   const [open, setOpen] = useState(false);
-  const options = [NONE_OPTION, ...groups.flatMap(group => group.options)];
-  const selectedLabel = options.find(option => option.value === value)?.label ?? NONE_OPTION.label;
-  const pick = (next: string) => {
-    onChange(next);
+  const options = groups.flatMap(group => group.options);
+  const pickedLabels = value
+    .map(picked => options.find(option => option.value === picked)?.label)
+    .filter(label => label !== undefined);
+  const toggle = (next: string) =>
+    onChange(
+      value.includes(next)
+        ? value.filter(picked => picked !== next)
+        : [...value, next],
+    );
+  const clear = () => {
+    onChange([]);
     setOpen(false);
   };
 
@@ -68,7 +84,9 @@ export function ComboboxField({
             aria-expanded={open}
             className="w-full justify-between font-normal"
           >
-            {selectedLabel}
+            <span className="truncate">
+              {pickedLabels.join(", ") || NONE_OPTION.label}
+            </span>
             <ChevronsUpDownIcon className="opacity-50" />
           </Button>
         </PopoverTrigger>
@@ -77,14 +95,16 @@ export function ComboboxField({
           align="start"
         >
           <Command filter={matchLabel}>
-            <CommandInput placeholder={`Search ${shell.label.toLowerCase()}…`} />
-            <CommandList>
+            <CommandInput
+              placeholder={`Search ${shell.label.toLowerCase()}…`}
+            />
+            <CommandList aria-multiselectable>
               <CommandEmpty>No matches.</CommandEmpty>
               <CommandGroup>
                 <ComboboxItem
                   option={NONE_OPTION}
-                  selected={value === NONE_OPTION.value}
-                  onSelect={pick}
+                  selected={value.length === 0}
+                  onSelect={clear}
                 />
               </CommandGroup>
               {groups.map(group => (
@@ -96,8 +116,8 @@ export function ComboboxField({
                     <ComboboxItem
                       key={option.value}
                       option={option}
-                      selected={value === option.value}
-                      onSelect={pick}
+                      selected={value.includes(option.value)}
+                      onSelect={toggle}
                     />
                   ))}
                 </CommandGroup>
@@ -111,10 +131,14 @@ export function ComboboxField({
 }
 
 function ComboboxItem({
-  option, selected, onSelect,
-}: { option: SelectOption;
+  option,
+  selected,
+  onSelect,
+}: {
+  option: SelectOption;
   selected: boolean;
-  onSelect: (value: string) => void; }) {
+  onSelect: (value: string) => void;
+}) {
   return (
     <CommandItem
       // Ids keep same-named options distinct; `matchLabel` searches only the label.

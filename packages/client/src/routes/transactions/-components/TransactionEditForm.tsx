@@ -20,8 +20,8 @@ interface TransactionEditFormProps {
 }
 
 /**
- * The details drawer in edit mode (issue #5): name, payee, split (with Half / Full / Custom
- * percentage), URL and description are editable; the imported date, time, total and account stay
+ * The details drawer in edit mode (issue #5): name, payee, split (Half / Full / Custom for one
+ * splitter, Split Evenly or a share table for several — issue #35), URL and description are editable; the imported date, time, total and account stay
  * read-only. Changed fields are shaded until Save.
  */
 export function TransactionEditForm({
@@ -81,7 +81,7 @@ export function TransactionEditForm({
         <SplitFields
           form={form}
           transaction={transaction}
-          splitterGroups={groupSplitterOptions(entities, transaction.owner, transaction.splitter)}
+          splitterGroups={groupSplitterOptions(entities, transaction.owner, transaction.splits?.map(split => split.entity))}
         />
         <form.Field name="url">
           {field => (

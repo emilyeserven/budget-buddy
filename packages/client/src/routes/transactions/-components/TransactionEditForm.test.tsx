@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { TransactionEditForm } from "./TransactionEditForm";
@@ -21,8 +21,9 @@ async function renderUnsplit() {
   );
 }
 
+/** Pick an option in "Split with", opening its list unless it's already open (picking keeps it open). */
 async function pickSplitter(name: string) {
-  fireEvent.click(screen.getByRole("combobox", {
+  if (!screen.queryByRole("listbox")) fireEvent.click(screen.getByRole("combobox", {
     name: "Split with",
   }));
   fireEvent.click(await within(screen.getByRole("listbox")).findByRole("option", {
@@ -142,5 +143,97 @@ describe("TransactionEditForm", () => {
     });
     expect(await screen.findByText("Alex owes Me 25% ($21.13)")).toBeInTheDocument();
     expect(percent).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("offers Split Evenly once a second splitter is picked", async () => {
+    await renderUnsplit();
+    await pickSplitter("Alex");
+    await pickSplitter("Jordan");
+    expect(screen.getByRole("checkbox", {
+      name: "Split Evenly",
+    })).toBeChecked();
+    expect(screen.queryByRole("radio", {
+      name: "Half",
+    })).not.toBeInTheDocument();
+    expect(screen.getByText("Me $28.17 · Alex $28.17 · Jordan $28.16")).toBeInTheDocument();
+    expect(screen.queryByRole("table", {
+      name: "Split shares",
+    })).not.toBeInTheDocument();
+  });
+
+  it("opens a share table that starts even, flags shares that don't add up and blocks Save", async () => {
+    await renderUnsplit();
+    await pickSplitter("Alex");
+    await pickSplitter("Jordan");
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Split Evenly",
+    }));
+    const table = await screen.findByRole("table", {
+      name: "Split shares",
+    });
+    expect(within(table).getByLabelText("Me's share")).toHaveValue("28.17");
+    expect(within(table).getByRole("img", {
+      name: "The shares add up to the transaction total",
+    })).toBeInTheDocument();
+
+    fireEvent.change(within(table).getByLabelText("Alex's share"), {
+      target: {
+        value: "10",
+      },
+    });
+    expect(await within(table).findByRole("img", {
+      name: "The shares add up to $66.33, but the transaction total is $84.50",
+    })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", {
+      name: "Save",
+    })).toBeDisabled());
+
+    fireEvent.change(within(table).getByLabelText("Alex's share"), {
+      target: {
+        value: "28.17",
+      },
+    });
+    await waitFor(() => expect(screen.getByRole("button", {
+      name: "Save",
+    })).toBeEnabled());
+  });
+
+  it("converts a share between a fixed amount and a percentage, keeping its amount", async () => {
+    await renderUnsplit();
+    await pickSplitter("Alex");
+    await pickSplitter("Jordan");
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Split Evenly",
+    }));
+    const table = await screen.findByRole("table", {
+      name: "Split shares",
+    });
+    fireEvent.click(within(within(table).getByRole("radiogroup", {
+      name: "Jordan's share type",
+    })).getByRole("radio", {
+      name: "Percent",
+    }));
+    expect(within(table).getByLabelText("Jordan's share")).toHaveValue("33.33");
+    expect(within(table).getByRole("img", {
+      name: "The shares add up to the transaction total",
+    })).toBeInTheDocument();
+  });
+
+  it("flags a blank share", async () => {
+    await renderUnsplit();
+    await pickSplitter("Alex");
+    await pickSplitter("Jordan");
+    fireEvent.click(screen.getByRole("checkbox", {
+      name: "Split Evenly",
+    }));
+    const table = await screen.findByRole("table", {
+      name: "Split shares",
+    });
+    fireEvent.change(within(table).getByLabelText("Me's share"), {
+      target: {
+        value: "",
+      },
+    });
+    expect(await within(table).findByText("Enter a value")).toBeInTheDocument();
   });
 });

@@ -1,9 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { ComboboxField } from "./ComboboxField";
-
-import { NONE_VALUE } from "@/lib/selectOptions";
+import { MultiComboboxField } from "./MultiComboboxField";
 
 const GROUPS = [
   {
@@ -26,10 +24,10 @@ const GROUPS = [
   },
 ];
 
-function open(value = NONE_VALUE) {
+function open(value: string[] = []) {
   const onChange = vi.fn();
   render(
-    <ComboboxField
+    <MultiComboboxField
       id="splitter"
       label="Split with"
       value={value}
@@ -47,13 +45,13 @@ function open(value = NONE_VALUE) {
   };
 }
 
-describe("ComboboxField", () => {
-  it("shows the picked option's label on the trigger", () => {
+describe("MultiComboboxField", () => {
+  it("lists the picked options' labels on the trigger", () => {
     render(
-      <ComboboxField
+      <MultiComboboxField
         id="splitter"
         label="Split with"
-        value={GROUPS[1].options[0].value}
+        value={[GROUPS[1].options[0].value, GROUPS[0].options[0].value]}
         groups={GROUPS}
         changed={false}
         onChange={vi.fn()}
@@ -61,7 +59,7 @@ describe("ComboboxField", () => {
     );
     expect(screen.getByRole("combobox", {
       name: "Split with",
-    })).toHaveTextContent("Corner Cafe");
+    })).toHaveTextContent("Corner Cafe, Alex");
   });
 
   it("lists None, then each group's options in order", () => {
@@ -83,13 +81,34 @@ describe("ComboboxField", () => {
     expect(within(list).getAllByRole("option").map(option => option.textContent)).toEqual(["Corner Cafe"]);
   });
 
-  it("reports the picked value, including None", () => {
+  it("adds a picked option and keeps the list open", () => {
     const {
       list, onChange,
-    } = open(GROUPS[0].options[0].value);
+    } = open([GROUPS[0].options[0].value]);
+    fireEvent.click(within(list).getByRole("option", {
+      name: "Corner Cafe",
+    }));
+    expect(onChange).toHaveBeenCalledWith([GROUPS[0].options[0].value, GROUPS[1].options[0].value]);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
+
+  it("removes an already-picked option", () => {
+    const {
+      list, onChange,
+    } = open([GROUPS[0].options[0].value, GROUPS[1].options[0].value]);
+    fireEvent.click(within(list).getByRole("option", {
+      name: "Alex",
+    }));
+    expect(onChange).toHaveBeenCalledWith([GROUPS[1].options[0].value]);
+  });
+
+  it("clears every pick with None", () => {
+    const {
+      list, onChange,
+    } = open([GROUPS[0].options[0].value]);
     fireEvent.click(within(list).getByRole("option", {
       name: "None",
     }));
-    expect(onChange).toHaveBeenCalledWith(NONE_VALUE);
+    expect(onChange).toHaveBeenCalledWith([]);
   });
 });
