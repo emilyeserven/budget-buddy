@@ -35,7 +35,7 @@ const conditionsSchema = z.object({
  * percentage in (0, 100] for a custom split.
  */
 export const splitRuleFormSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
+  name: z.string().trim().min(1, "Rule name is required"),
   conditions: conditionsSchema,
   splitter: z.string().refine(value => value !== NONE_VALUE, "Choose who to split with"),
   splitMode: z.enum(SPLIT_MODES),

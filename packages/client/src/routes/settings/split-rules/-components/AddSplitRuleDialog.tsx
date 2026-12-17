@@ -77,7 +77,7 @@ function AddSplitRuleForm({
         {field => (
           <TextField
             id="split-rule-name"
-            label="Name"
+            label="Rule Name"
             value={field.state.value}
             changed={false}
             error={ruleFieldError(field.state.meta, submitted)}

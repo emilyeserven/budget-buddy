@@ -67,7 +67,7 @@ describe("SplitRulesManager", () => {
     fireEvent.click(within(dialog).getByRole("button", {
       name: "Create",
     }));
-    expect(await within(dialog).findByText("Name is required")).toBeInTheDocument();
+    expect(await within(dialog).findByText("Rule name is required")).toBeInTheDocument();
     expect(within(dialog).getByText("Add at least one condition")).toBeInTheDocument();
     expect(within(dialog).getByText("Choose who to split with")).toBeInTheDocument();
     expect(useSplitRuleStore.getState().rules).toEqual([]);
@@ -75,7 +75,7 @@ describe("SplitRulesManager", () => {
 
   it("creates a rule with several payees and a custom share, and lists it", async () => {
     const dialog = await openDialog();
-    fireEvent.change(within(dialog).getByLabelText("Name"), {
+    fireEvent.change(within(dialog).getByLabelText("Rule Name"), {
       target: {
         value: "Eating out",
       },
