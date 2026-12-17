@@ -1,9 +1,6 @@
 import type { ShareDraft } from "./splitShares";
-import type { ComboboxGroup } from "@/components/MultiComboboxField";
 import type {
   EditableTransactionField,
-  Entity,
-  EntityType,
   Transaction,
   TransactionRow,
   TransactionSplit,
@@ -22,28 +19,7 @@ import {
 } from "./splitShares";
 
 import { formatCurrency } from "@/lib/format";
-
-/** How the splitter's share is picked: a half or full preset, or a custom percentage. */
-export const SPLIT_MODES = ["half", "full", "custom"] as const;
-export type SplitMode = (typeof SPLIT_MODES)[number];
-
-export const SPLIT_MODE_LABELS: Record<SplitMode, string> = {
-  half: "Half",
-  full: "Full",
-  custom: "Custom",
-};
-
-const PRESET_PERCENTS: Record<Exclude<SplitMode, "custom">, number> = {
-  half: 50,
-  full: 100,
-};
-
-/** Whether a custom split percentage is usable: above 0 and at most 100. */
-export function isValidSplitPercent(
-  percent: number | undefined,
-): percent is number {
-  return percent !== undefined && percent > 0 && percent <= 100;
-}
+import { SPLIT_MODES, isValidSplitPercent, percentForMode } from "@/lib/splits";
 
 /** An optional link: blank, or an http(s) URL (other schemes, e.g. `javascript:`, are rejected). */
 const optionalUrl = z.string().refine(
@@ -281,9 +257,7 @@ export function splitPercentOf(
   >,
 ) {
   if (values.splitters.length !== 1) return undefined;
-  return values.splitMode === "custom"
-    ? values.splitPercent
-    : PRESET_PERCENTS[values.splitMode];
+  return percentForMode(values.splitMode, values.splitPercent);
 }
 
 /** Everyone sharing the transaction, the owner first. */
@@ -388,38 +362,4 @@ export function splitSummary({
 }: SplitSummaryInput): string {
   const amount = (Math.abs(total) * percent) / 100;
   return `${splitterName} owes ${ownerName} ${percent}% (${formatCurrency(amount)})`;
-}
-
-const SPLITTER_GROUPS: Record<EntityType, string> = {
-  household: "Household",
-  friend: "Friends",
-  commercial: "Others",
-  institution: "Others",
-};
-
-const GROUP_ORDER = ["Household", "Friends", "Others"];
-
-/**
- * Splitter options grouped Household → Friends → Others, sorted by name. The owner is left out (you
- * don't split with yourself) unless they're already a saved splitter, so that split still shows.
- */
-export function groupSplitterOptions(
-  entities: readonly Entity[],
-  ownerId: string,
-  savedSplitters: readonly string[] = [],
-): ComboboxGroup[] {
-  const candidates = [...entities]
-    .filter(
-      entity => entity.id !== ownerId || savedSplitters.includes(entity.id),
-    )
-    .sort((a, b) => a.name.localeCompare(b.name));
-  return GROUP_ORDER.map(heading => ({
-    heading,
-    options: candidates
-      .filter(entity => SPLITTER_GROUPS[entity.type] === heading)
-      .map(entity => ({
-        value: entity.id,
-        label: entity.name,
-      })),
-  })).filter(group => group.options.length > 0);
 }

@@ -1,4 +1,4 @@
-import type { Account, AccountRow, CsvFormat, Entity, InstitutionRow, Item, Transaction, TransactionRow, TransactionSplitRow } from "@app/types";
+import type { Account, AccountRow, CsvFormat, Entity, InstitutionRow, Item, SplitRule, Transaction, TransactionRow, TransactionSplitRow } from "@app/types";
 
 /**
  * Shared test factories. Construct full shared entity objects in tests, stories, and MSW mocks with
@@ -107,6 +107,23 @@ export function makeInstitutionRow(overrides: Partial<InstitutionRow> = {}): Ins
     name: "Example institution",
     accountNames: [],
     csvFormatNames: [],
+    ...overrides,
+  };
+}
+
+export function makeSplitRule(overrides: Partial<SplitRule> = {}): SplitRule {
+  return {
+    id: "split-rule-1",
+    name: "Example rule",
+    conditions: {
+      owners: [],
+      payees: ["entity-1"],
+      accounts: [],
+      institutions: [],
+    },
+    splitter: "entity-2",
+    splitType: "percent",
+    splitValue: 50,
     ...overrides,
   };
 }

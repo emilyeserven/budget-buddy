@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-import { Building2, Home, Landmark, List, Receipt, Upload, Users } from "lucide-react";
+import { Building2, Home, Landmark, List, Receipt, Settings, Split, Upload, Users } from "lucide-react";
 
 export interface NavItem {
   to: string;
@@ -51,5 +51,17 @@ export const NAV_ITEMS: NavItem[] = [
     to: "/items",
     label: "Items",
     icon: List,
+  },
+  {
+    to: "/settings",
+    label: "Settings",
+    icon: Settings,
+    subnavItems: [
+      {
+        to: "/settings/split-rules",
+        label: "Split rules",
+        icon: Split,
+      },
+    ],
   },
 ];
