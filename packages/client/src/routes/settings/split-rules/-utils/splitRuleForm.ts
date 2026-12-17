@@ -5,9 +5,8 @@ import { z } from "zod";
 
 import { optionsFrom } from "@/lib/filterOptions";
 import { formatCurrency } from "@/lib/format";
-import { firstError } from "@/lib/formErrors";
 import { NONE_VALUE } from "@/lib/selectOptions";
-import { SPLIT_MODES, SPLIT_MODE_LABELS, isValidSplitPercent, percentForMode } from "@/lib/splits";
+import { SPLIT_MODES, SPLIT_MODE_LABELS, checkSplitPercent, modeForPercent, percentForMode } from "@/lib/splits";
 
 /** The condition fields, in display order. */
 export const CONDITION_FIELDS = ["owners", "payees", "accounts", "institutions"] as const satisfies (keyof SplitRuleConditions)[];
@@ -20,13 +19,17 @@ export const CONDITION_LABELS: Record<ConditionField, string> = {
   institutions: "Institution",
 };
 
+/** Whether at least one condition has a value picked. */
+const hasAnyCondition = (conditions: SplitRuleConditions) =>
+  CONDITION_FIELDS.some(field => conditions[field].length > 0);
+
 const conditionsSchema = z.object({
   owners: z.array(z.string()),
   payees: z.array(z.string()),
   accounts: z.array(z.string()),
   institutions: z.array(z.string()),
 }).refine(
-  conditions => CONDITION_FIELDS.some(field => conditions[field].length > 0),
+  hasAnyCondition,
   "Add at least one condition",
 );
 
@@ -41,14 +44,7 @@ export const splitRuleFormSchema = z.object({
   splitMode: z.enum(SPLIT_MODES),
   splitPercent: z.number().optional(),
 }).superRefine((values, ctx) => {
-  if (values.splitMode !== "custom" || isValidSplitPercent(values.splitPercent)) return;
-  ctx.addIssue({
-    code: "custom",
-    path: ["splitPercent"],
-    message: values.splitPercent === undefined
-      ? "Enter a split percentage"
-      : "Enter a percentage above 0 and up to 100",
-  });
+  if (values.splitMode === "custom") checkSplitPercent(values.splitPercent, ctx);
 });
 
 /** The add-rule form's values; an unpicked splitter is the {@link NONE_VALUE} sentinel. */
@@ -88,21 +84,11 @@ export function singlePick(current: string, picked: readonly string[]): string {
   return picked.includes(current) ? current : NONE_VALUE;
 }
 
-/**
- * A field's validation message: once the user has changed it, or for every field after a submit
- * attempt (so an untouched required field is flagged when Create is clicked).
- */
-export function ruleFieldError(meta: { isDirty: boolean;
-  errors: readonly unknown[]; }, submitted: boolean): string | undefined {
-  return meta.isDirty || submitted ? firstError(meta.errors) : undefined;
-}
-
 /** The rule's share: `Half`, `Full`, a percentage such as `35%`, or a fixed amount. */
 export function formatShare(rule: Pick<SplitRule, "splitType" | "splitValue">): string {
   if (rule.splitType === "fixed") return formatCurrency(rule.splitValue);
-  if (rule.splitValue === 50) return SPLIT_MODE_LABELS.half;
-  if (rule.splitValue === 100) return SPLIT_MODE_LABELS.full;
-  return `${rule.splitValue}%`;
+  const mode = modeForPercent(rule.splitValue);
+  return mode === "custom" ? `${rule.splitValue}%` : SPLIT_MODE_LABELS[mode];
 }
 
 /** Each non-empty condition as `Label: Name, Name`, ids resolved against entities and accounts. */
@@ -182,8 +168,7 @@ function accountClause(conditions: SplitRuleConditions, options: Record<Conditio
  * Cafe and StreamBox when charged to accounts owned by Me." Undefined while no condition is picked.
  */
 export function describeRuleMatch(conditions: SplitRuleConditions, options: Record<ConditionField, FilterOption[]>): string | undefined {
-  const hasAnyCondition = CONDITION_FIELDS.some(field => conditions[field].length > 0);
-  if (!hasAnyCondition) return undefined;
+  if (!hasAnyCondition(conditions)) return undefined;
   const payees = joinPicked(conditions.payees, options.payees);
   const from = payees ? ` from ${payees}` : "";
   return `This rule will match transactions${from}${accountClause(conditions, options)}.`;

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { groupSplitterOptions, percentForMode } from "./splits";
+import { groupSplitterOptions, modeForPercent, percentForMode } from "./splits";
 
 import { makeEntity } from "@/test-utils/factories";
 
@@ -11,6 +11,14 @@ describe("percentForMode", () => {
     expect(percentForMode("full", undefined)).toBe(100);
     expect(percentForMode("custom", 35)).toBe(35);
     expect(percentForMode("custom", undefined)).toBeUndefined();
+  });
+});
+
+describe("modeForPercent", () => {
+  it("reads 50 and 100 as Half and Full, anything else as Custom", () => {
+    expect(modeForPercent(50)).toBe("half");
+    expect(modeForPercent(100)).toBe("full");
+    expect(modeForPercent(35)).toBe("custom");
   });
 });
 

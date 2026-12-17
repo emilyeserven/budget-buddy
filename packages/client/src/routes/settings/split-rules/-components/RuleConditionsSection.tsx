@@ -2,10 +2,11 @@ import type { SplitRuleForm } from "./useAddSplitRuleForm";
 import type { ConditionField } from "../-utils/splitRuleForm";
 import type { FilterOption } from "@/lib/filterOptions";
 
-import { CONDITION_FIELDS, CONDITION_LABELS, describeRuleMatch, ruleFieldError } from "../-utils/splitRuleForm";
+import { CONDITION_FIELDS, CONDITION_LABELS, describeRuleMatch } from "../-utils/splitRuleForm";
 
 import { MultiSelectCombobox } from "@/components/MultiSelectCombobox";
 import { Label } from "@/components/ui/label";
+import { fieldError } from "@/lib/formErrors";
 
 /** The trigger text for each picker, e.g. "Payees (2)". */
 const PICKER_LABELS: Record<ConditionField, string> = {
@@ -28,7 +29,7 @@ export function RuleConditionsSection({
   return (
     <form.Field name="conditions">
       {(conditionsField) => {
-        const error = ruleFieldError(conditionsField.state.meta, submitted);
+        const error = fieldError(conditionsField.state.meta, submitted);
         return (
           <fieldset
             className="space-y-2"

@@ -1,5 +1,6 @@
 import type { ComboboxGroup } from "@/components/MultiComboboxField";
 import type { Entity, EntityType } from "@app/types";
+import type { z } from "zod";
 
 /**
  * Split pieces shared by every editor that picks a splitter and their share — the transaction
@@ -24,6 +25,24 @@ export const PRESET_PERCENTS: Record<Exclude<SplitMode, "custom">, number> = {
 /** Whether a custom split percentage is usable: above 0 and at most 100. */
 export function isValidSplitPercent(percent: number | undefined): percent is number {
   return percent !== undefined && percent > 0 && percent <= 100;
+}
+
+/** Flag a custom split percentage on the form's `splitPercent` field when it's blank or outside (0, 100]. */
+export function checkSplitPercent(percent: number | undefined, ctx: z.RefinementCtx): void {
+  if (isValidSplitPercent(percent)) return;
+  ctx.addIssue({
+    code: "custom",
+    path: ["splitPercent"],
+    message: percent === undefined
+      ? "Enter a split percentage"
+      : "Enter a percentage above 0 and up to 100",
+  });
+}
+
+/** The mode a saved percentage reads as: Half or Full when it's a preset's, otherwise Custom. */
+export function modeForPercent(percent: number): SplitMode {
+  const presets = Object.keys(PRESET_PERCENTS) as (keyof typeof PRESET_PERCENTS)[];
+  return presets.find(mode => PRESET_PERCENTS[mode] === percent) ?? "custom";
 }
 
 /** The share as a percentage: the preset's, or the custom percentage (possibly not entered yet). */

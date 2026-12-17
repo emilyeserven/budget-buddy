@@ -10,9 +10,10 @@ export function firstError(errors: readonly unknown[]): string | undefined {
 
 /**
  * A field's validation message, but only once the user has changed it: a field that's merely become
- * required (e.g. by picking a splitter) isn't flagged until it's edited and still invalid.
+ * required (e.g. by picking a splitter) isn't flagged until it's edited and still invalid. Pass
+ * `submitted` after a submit attempt to flag every field, so an untouched required one shows too.
  */
 export function fieldError(meta: { isDirty: boolean;
-  errors: readonly unknown[]; }): string | undefined {
-  return meta.isDirty ? firstError(meta.errors) : undefined;
+  errors: readonly unknown[]; }, submitted = false): string | undefined {
+  return meta.isDirty || submitted ? firstError(meta.errors) : undefined;
 }

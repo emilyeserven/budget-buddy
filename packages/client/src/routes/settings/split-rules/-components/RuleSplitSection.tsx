@@ -1,10 +1,11 @@
 import type { SplitRuleForm } from "./useAddSplitRuleForm";
 import type { ComboboxGroup } from "@/components/MultiComboboxField";
 
-import { ruleFieldError, singlePick } from "../-utils/splitRuleForm";
+import { singlePick } from "../-utils/splitRuleForm";
 
 import { MultiComboboxField } from "@/components/MultiComboboxField";
 import { SplitShareField } from "@/components/SplitShareField";
+import { fieldError } from "@/lib/formErrors";
 import { NONE_VALUE } from "@/lib/selectOptions";
 
 interface RuleSplitSectionProps {
@@ -28,7 +29,7 @@ export function RuleSplitSection({
             value={field.state.value === NONE_VALUE ? [] : [field.state.value]}
             groups={splitterGroups}
             changed={false}
-            error={ruleFieldError(field.state.meta, submitted)}
+            error={fieldError(field.state.meta, submitted)}
             // A rule has one splitter: picking someone replaces the previous pick.
             onChange={picked => field.handleChange(singlePick(field.state.value, picked))}
           />
@@ -42,7 +43,7 @@ export function RuleSplitSection({
                 idPrefix="split-rule"
                 mode={modeField.state.value}
                 percent={percentField.state.value}
-                error={ruleFieldError(percentField.state.meta, submitted)}
+                error={fieldError(percentField.state.meta, submitted)}
                 onModeChange={modeField.handleChange}
                 onPercentChange={percentField.handleChange}
                 onPercentBlur={percentField.handleBlur}

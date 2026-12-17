@@ -19,7 +19,7 @@ import {
 } from "./splitShares";
 
 import { formatCurrency } from "@/lib/format";
-import { SPLIT_MODES, isValidSplitPercent, percentForMode } from "@/lib/splits";
+import { SPLIT_MODES, checkSplitPercent, modeForPercent, percentForMode } from "@/lib/splits";
 
 /** An optional link: blank, or an http(s) URL (other schemes, e.g. `javascript:`, are rejected). */
 const optionalUrl = z.string().refine(
@@ -61,27 +61,6 @@ type FormInput = z.input<typeof baseSchema>;
 export const isShareTableMode = (
   values: Pick<FormInput, "splitters" | "splitEvenly">,
 ) => values.splitters.length > 1 && !values.splitEvenly;
-
-function checkSplitPercent(values: FormInput, ctx: z.RefinementCtx) {
-  const {
-    splitPercent,
-  } = values;
-  if (splitPercent === undefined) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["splitPercent"],
-      message: "Enter a split percentage",
-    });
-    return;
-  }
-  if (!isValidSplitPercent(splitPercent)) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["splitPercent"],
-      message: "Enter a percentage above 0 and up to 100",
-    });
-  }
-}
 
 /** Why a share's value isn't usable, if it isn't. */
 function shareValueError({
@@ -126,7 +105,7 @@ export function transactionFormSchema(total: number) {
   return baseSchema.superRefine((values, ctx) => {
     const isCustomSingle
       = values.splitters.length === 1 && values.splitMode === "custom";
-    if (isCustomSingle) checkSplitPercent(values, ctx);
+    if (isCustomSingle) checkSplitPercent(values.splitPercent, ctx);
     if (isShareTableMode(values)) checkShares(values.shares, total, ctx);
   });
 }
@@ -171,15 +150,10 @@ function singleSplitValues(
         total === 0 ? undefined : round2((split.value / Math.abs(total)) * 100),
     };
   }
-  if (split.value === 50) return DEFAULT_SPLIT;
-  if (split.value === 100)
-    return {
-      splitMode: "full",
-      splitPercent: undefined,
-    };
+  const splitMode = modeForPercent(split.value);
   return {
-    splitMode: "custom",
-    splitPercent: split.value,
+    splitMode,
+    splitPercent: splitMode === "custom" ? split.value : undefined,
   };
 }
 
