@@ -4,14 +4,13 @@ import type { OwnedTransaction, TransactionFormValues } from "./transactionForm"
 import { describe, expect, it } from "vitest";
 
 import {
-  groupSplitterOptions,
   splitSummary,
   toFormValues,
   toTransactionUpdate,
   transactionFormSchema,
 } from "./transactionForm";
 
-import { makeEntity, makeTransaction, makeTransactionSplit } from "@/test-utils/factories";
+import { makeTransaction, makeTransactionSplit } from "@/test-utils/factories";
 
 const OWNER = "sam";
 
@@ -408,63 +407,5 @@ describe("splitSummary", () => {
       percent: 25,
       total: -84.5,
     })).toBe("Alex owes Sam 25% ($21.13)");
-  });
-});
-
-describe("groupSplitterOptions", () => {
-  it("groups Household, then Friends, then everyone else, leaving out the owner", () => {
-    const entities = [
-      makeEntity({
-        id: "cafe",
-        name: "Corner Cafe",
-        type: "commercial",
-      }),
-      makeEntity({
-        id: "bank",
-        name: "Big Bank",
-        type: "institution",
-      }),
-      makeEntity({
-        id: "zoe",
-        name: "Zoe",
-        type: "friend",
-      }),
-      makeEntity({
-        id: "alex",
-        name: "Alex",
-        type: "friend",
-      }),
-      makeEntity({
-        id: "sam",
-        name: "Sam",
-        type: "household",
-      }),
-      makeEntity({
-        id: "jo",
-        name: "Jo",
-        type: "household",
-      }),
-    ];
-    expect(groupSplitterOptions(entities, "sam").map(group => [
-      group.heading,
-      group.options.map(option => option.label),
-    ])).toEqual([
-      ["Household", ["Jo"]],
-      ["Friends", ["Alex", "Zoe"]],
-      ["Others", ["Big Bank", "Corner Cafe"]],
-    ]);
-  });
-
-  it("keeps the owner when they're already a saved splitter", () => {
-    const owner = makeEntity({
-      id: "alex",
-      name: "Alex",
-      type: "household",
-    });
-    expect(groupSplitterOptions([owner], "alex")).toEqual([]);
-    expect(groupSplitterOptions([owner], "alex", ["alex"])[0].options).toEqual([{
-      value: "alex",
-      label: "Alex",
-    }]);
   });
 });

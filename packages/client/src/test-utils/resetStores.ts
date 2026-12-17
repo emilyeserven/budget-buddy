@@ -4,6 +4,7 @@ import { setCurrentNotificationPage } from "@/lib/notificationPage";
 import { __resetPwaForTests } from "@/lib/pwa";
 import { useCsvFormatStore } from "@/stores/csvFormatStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useSplitRuleStore } from "@/stores/splitRuleStore";
 import { useUiStore } from "@/stores/uiStore";
 
 interface ResettableStore<S> {
@@ -46,6 +47,7 @@ registerReset(resetTransactionStore);
 const RESETTABLE_STORES: ResettableStore<never>[] = [
   useCsvFormatStore as unknown as ResettableStore<never>,
   useNotificationStore as unknown as ResettableStore<never>,
+  useSplitRuleStore as unknown as ResettableStore<never>,
   useUiStore as unknown as ResettableStore<never>,
 ];
 

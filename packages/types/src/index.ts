@@ -6,4 +6,5 @@ export * from "./entities.js";
 export * from "./errors.js";
 export * from "./institutions.js";
 export * from "./items.js";
+export * from "./splitRules.js";
 export * from "./transactions.js";

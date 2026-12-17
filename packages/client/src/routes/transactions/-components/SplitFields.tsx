@@ -1,28 +1,20 @@
 import type { TransactionForm } from "./useEditTransactionForm";
-import type { SplitMode } from "../-utils/transactionForm";
 import type { ComboboxGroup } from "@/components/MultiComboboxField";
 import type { TransactionRow } from "@app/types";
 
-import { useState } from "react";
-
 import { MultiSplitFields } from "./MultiSplitFields";
-import { NumberDraftInput } from "./NumberDraftInput";
-import { fieldError } from "./useEditTransactionForm";
 import { syncShares } from "../-utils/splitShares";
 import {
   DEFAULT_SPLIT,
-  SPLIT_MODES,
-  SPLIT_MODE_LABELS,
-  isValidSplitPercent,
   splitPeople,
   splitPercentOf,
   splitSummary,
 } from "../-utils/transactionForm";
 
 import { MultiComboboxField } from "@/components/MultiComboboxField";
-import { Label } from "@/components/ui/label";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { cn } from "@/lib/utils";
+import { SplitShareField } from "@/components/SplitShareField";
+import { fieldError } from "@/lib/formErrors";
+import { isValidSplitPercent } from "@/lib/splits";
 
 interface SplitFieldsProps {
   form: TransactionForm;
@@ -142,18 +134,7 @@ function SingleSplitFields({
   );
 }
 
-/** The Custom button's label: `Custom`, or `Custom (35%)` once a valid percentage is stored. */
-const customLabel = (percent: number | undefined) =>
-  isValidSplitPercent(percent)
-    ? `${SPLIT_MODE_LABELS.custom} (${percent}%)`
-    : SPLIT_MODE_LABELS.custom;
-
-/**
- * The Half / Full / Custom toggle. Clicking Custom turns that button into a focused percentage input
- * in its place. Clicking away with a valid percentage turns it back into a `Custom (35%)` button,
- * which keeps showing the stored percentage after switching to Half or Full; clicking it reopens the
- * input.
- */
+/** Binds {@link SplitShareField} to the form's split mode and custom percentage. */
 function SplitShare({
   form,
   isCustom,
@@ -161,92 +142,24 @@ function SplitShare({
   form: TransactionForm;
   isCustom: boolean;
 }) {
-  const [isEditingCustom, setEditingCustom] = useState(false);
-  const showInput = isCustom && isEditingCustom;
-
   return (
     <form.Field name="splitMode">
       {modeField => (
         <form.Field name="splitPercent">
-          {(percentField) => {
-            // A percentage left over from an earlier Custom pick doesn't count as a change under Half/Full.
-            const changed
-              = !modeField.state.meta.isDefaultValue
-                || (isCustom && !percentField.state.meta.isDefaultValue);
-            const error = isCustom
-              ? fieldError(percentField.state.meta)
-              : undefined;
-            return (
-              <div
-                data-changed={changed || undefined}
-                className={cn(
-                  "space-y-2 rounded-md p-2",
-                  changed
-                  && `
-                    bg-amber-100
-                    dark:bg-amber-900/30
-                  `,
-                )}
-              >
-                <Label id="transaction-split-mode-label">Split</Label>
-                <div className="flex items-center gap-0.5">
-                  <ToggleGroup
-                    type="single"
-                    variant="outline"
-                    aria-labelledby="transaction-split-mode-label"
-                    value={modeField.state.value}
-                    // Radix reports "" when the active item is clicked again: reopen Custom, else keep the mode.
-                    onValueChange={(mode) => {
-                      const next = (mode || modeField.state.value) as SplitMode;
-                      setEditingCustom(next === "custom");
-                      modeField.handleChange(next);
-                    }}
-                  >
-                    {SPLIT_MODES.filter(
-                      mode => !(showInput && mode === "custom"),
-                    ).map(mode => (
-                      <ToggleGroupItem
-                        key={mode}
-                        value={mode}
-                        className="px-4"
-                      >
-                        {mode === "custom"
-                          ? customLabel(percentField.state.value)
-                          : SPLIT_MODE_LABELS[mode]}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                  {showInput && (
-                    <NumberDraftInput
-                      // It only mounts when the user clicks Custom, so taking focus is expected.
-                      autoFocus
-                      id="transaction-split-percent"
-                      aria-label="Split percentage"
-                      className="w-28"
-                      unit="%"
-                      value={percentField.state.value}
-                      error={error}
-                      errorId="transaction-split-percent-error"
-                      onChange={percentField.handleChange}
-                      onBlur={() => {
-                        percentField.handleBlur();
-                        if (isValidSplitPercent(percentField.state.value))
-                          setEditingCustom(false);
-                      }}
-                    />
-                  )}
-                </div>
-                {error && (
-                  <p
-                    id="transaction-split-percent-error"
-                    className="text-sm text-destructive"
-                  >
-                    {error}
-                  </p>
-                )}
-              </div>
-            );
-          }}
+          {percentField => (
+            <SplitShareField
+              idPrefix="transaction"
+              mode={modeField.state.value}
+              percent={percentField.state.value}
+              error={fieldError(percentField.state.meta)}
+              // A percentage left over from an earlier Custom pick doesn't count as a change under Half/Full.
+              changed={!modeField.state.meta.isDefaultValue
+                || (isCustom && !percentField.state.meta.isDefaultValue)}
+              onModeChange={modeField.handleChange}
+              onPercentChange={percentField.handleChange}
+              onPercentBlur={percentField.handleBlur}
+            />
+          )}
         </form.Field>
       )}
     </form.Field>

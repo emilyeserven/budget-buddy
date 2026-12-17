@@ -4,8 +4,6 @@ import type { SplitType, TransactionRow } from "@app/types";
 
 import { CheckCircle2Icon, XCircleIcon } from "lucide-react";
 
-import { NumberDraftInput } from "./NumberDraftInput";
-import { fieldError } from "./useEditTransactionForm";
 import {
   convertShare,
   evenShares,
@@ -15,6 +13,7 @@ import {
 } from "../-utils/splitShares";
 import { splitPeople } from "../-utils/transactionForm";
 
+import { NumberDraftInput } from "@/components/NumberDraftInput";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { Label } from "@/components/ui/label";
@@ -34,6 +33,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { formatCurrency } from "@/lib/format";
+import { fieldError } from "@/lib/formErrors";
 import { cn } from "@/lib/utils";
 
 interface MultiSplitFieldsProps {

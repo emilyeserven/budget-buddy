@@ -21,6 +21,12 @@ interface MultiSelectComboboxProps<T extends string> {
   options: FilterOption<T>[];
   selected: T[];
   onChange: (selected: T[]) => void;
+  /** The trigger's id, for a `<Label htmlFor>` when it's a form field. */
+  id?: string;
+  /** Names the trigger for assistive tech; defaults to "Label filter". The count is appended. */
+  ariaLabel?: string;
+  /** Extra classes for the trigger, e.g. `w-full` inside a form. */
+  className?: string;
 }
 
 /**
@@ -28,7 +34,7 @@ interface MultiSelectComboboxProps<T extends string> {
  * toggles it and keeps the list open so several can be picked in a row.
  */
 export function MultiSelectCombobox<T extends string>({
-  label, options, selected, onChange,
+  label, options, selected, onChange, id, ariaLabel = `${label} filter`, className,
 }: MultiSelectComboboxProps<T>) {
   const toggle = (value: T) =>
     onChange(selected.includes(value) ? selected.filter(entry => entry !== value) : [...selected, value]);
@@ -37,11 +43,14 @@ export function MultiSelectCombobox<T extends string>({
     <Popover>
       <PopoverTrigger asChild>
         <Button
+          id={id}
+          type="button"
           variant="outline"
           size="sm"
           role="combobox"
+          className={className}
           // A combobox isn't named by its content, so name it explicitly (count included).
-          aria-label={selected.length > 0 ? `${label} filter, ${selected.length} selected` : `${label} filter`}
+          aria-label={selected.length > 0 ? `${ariaLabel}, ${selected.length} selected` : ariaLabel}
         >
           {selected.length > 0 ? `${label} (${selected.length})` : label}
           <ChevronsUpDownIcon className="opacity-50" />

@@ -2,14 +2,15 @@ import type { Entity, TransactionRow } from "@app/types";
 
 import { DetailRow } from "./DetailRow";
 import { SplitFields } from "./SplitFields";
-import { fieldError, useEditTransactionForm } from "./useEditTransactionForm";
-import { groupSplitterOptions } from "../-utils/transactionForm";
+import { useEditTransactionForm } from "./useEditTransactionForm";
 
 import { SelectField, TextareaField, TextField } from "@/components/DraftFields";
 import { Button } from "@/components/ui/button";
 import { SheetFooter } from "@/components/ui/sheet";
 import { useEntities } from "@/hooks/useEntities";
 import { formatCurrency } from "@/lib/format";
+import { fieldError } from "@/lib/formErrors";
+import { groupSplitterOptions } from "@/lib/splits";
 
 const NO_ENTITIES: Entity[] = [];
 
