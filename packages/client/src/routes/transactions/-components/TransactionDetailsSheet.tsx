@@ -83,7 +83,11 @@ function TransactionDetails({
   transaction,
 }: { transaction: TransactionRow }) {
   return (
-    <dl className="grid gap-4 px-4">
+    <dl
+      className="
+        grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-4 pb-4
+      "
+    >
       <DetailRow label="Total">
         <span className="tabular-nums">{formatCurrency(transaction.total)}</span>
       </DetailRow>

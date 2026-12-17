@@ -38,77 +38,80 @@ export function TransactionEditForm({
 
   return (
     <form
-      className="flex flex-1 flex-col gap-4"
+      // min-h-0 lets the fields scroll inside the full-height drawer while the footer stays put.
+      className="flex min-h-0 flex-1 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
       }}
     >
-      <dl className="grid grid-cols-2 gap-4 px-4">
-        <DetailRow label="Total">
-          <span className="tabular-nums">{formatCurrency(transaction.total)}</span>
-        </DetailRow>
-        <DetailRow label="Account">{transaction.accountName}</DetailRow>
-        <DetailRow label="Owner">{transaction.ownerName}</DetailRow>
-      </dl>
-      <div className="grid gap-2 px-2">
-        <form.Field name="name">
-          {field => (
-            <TextField
-              id="transaction-name"
-              label="Name"
-              value={field.state.value}
-              changed={!field.state.meta.isDefaultValue}
-              error={fieldError(field.state.meta)}
-              onChange={field.handleChange}
-              onBlur={field.handleBlur}
-            />
-          )}
-        </form.Field>
-        <form.Field name="payee">
-          {field => (
-            <SelectField
-              id="transaction-payee"
-              label="Payee"
-              value={field.state.value}
-              options={entityOptions}
-              changed={!field.state.meta.isDefaultValue}
-              error={fieldError(field.state.meta)}
-              onChange={field.handleChange}
-            />
-          )}
-        </form.Field>
-        <SplitFields
-          form={form}
-          transaction={transaction}
-          splitterGroups={groupSplitterOptions(entities, transaction.owner, transaction.splits?.map(split => split.entity))}
-        />
-        <form.Field name="url">
-          {field => (
-            <TextField
-              id="transaction-url"
-              label="URL"
-              type="url"
-              value={field.state.value}
-              changed={!field.state.meta.isDefaultValue}
-              error={fieldError(field.state.meta)}
-              onChange={field.handleChange}
-              onBlur={field.handleBlur}
-            />
-          )}
-        </form.Field>
-        <form.Field name="description">
-          {field => (
-            <TextareaField
-              id="transaction-description"
-              label="Description"
-              value={field.state.value}
-              changed={!field.state.meta.isDefaultValue}
-              onChange={field.handleChange}
-              onBlur={field.handleBlur}
-            />
-          )}
-        </form.Field>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-2">
+        <dl className="grid grid-cols-2 gap-4 px-4">
+          <DetailRow label="Total">
+            <span className="tabular-nums">{formatCurrency(transaction.total)}</span>
+          </DetailRow>
+          <DetailRow label="Account">{transaction.accountName}</DetailRow>
+          <DetailRow label="Owner">{transaction.ownerName}</DetailRow>
+        </dl>
+        <div className="grid gap-2 px-2">
+          <form.Field name="name">
+            {field => (
+              <TextField
+                id="transaction-name"
+                label="Name"
+                value={field.state.value}
+                changed={!field.state.meta.isDefaultValue}
+                error={fieldError(field.state.meta)}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+              />
+            )}
+          </form.Field>
+          <form.Field name="payee">
+            {field => (
+              <SelectField
+                id="transaction-payee"
+                label="Payee"
+                value={field.state.value}
+                options={entityOptions}
+                changed={!field.state.meta.isDefaultValue}
+                error={fieldError(field.state.meta)}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <SplitFields
+            form={form}
+            transaction={transaction}
+            splitterGroups={groupSplitterOptions(entities, transaction.owner, transaction.splits?.map(split => split.entity))}
+          />
+          <form.Field name="url">
+            {field => (
+              <TextField
+                id="transaction-url"
+                label="URL"
+                type="url"
+                value={field.state.value}
+                changed={!field.state.meta.isDefaultValue}
+                error={fieldError(field.state.meta)}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+              />
+            )}
+          </form.Field>
+          <form.Field name="description">
+            {field => (
+              <TextareaField
+                id="transaction-description"
+                label="Description"
+                value={field.state.value}
+                changed={!field.state.meta.isDefaultValue}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+              />
+            )}
+          </form.Field>
+        </div>
       </div>
       <SheetFooter className="flex-row justify-end">
         <Button
