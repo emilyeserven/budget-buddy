@@ -3,7 +3,7 @@ import type { SplitRuleFormValues } from "./splitRuleForm";
 
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_RULE_FORM, conditionOptions, describeConditions, formatShare, singlePick, splitRuleFormSchema, toSplitRuleCreate } from "./splitRuleForm";
+import { EMPTY_RULE_FORM, conditionOptions, describeConditions, describeRuleMatch, formatShare, singlePick, splitRuleFormSchema, toSplitRuleCreate } from "./splitRuleForm";
 
 import { NONE_VALUE } from "@/lib/selectOptions";
 import { makeAccount, makeAccountRow, makeEntity } from "@/test-utils/factories";
@@ -164,5 +164,64 @@ describe("singlePick", () => {
     expect(singlePick("alex", ["alex", "jordan"])).toBe("jordan");
     expect(singlePick("alex", ["alex"])).toBe("alex");
     expect(singlePick("alex", [])).toBe(NONE_VALUE);
+  });
+});
+
+describe("describeRuleMatch", () => {
+  const option = (value: string) => ({
+    value,
+    label: value,
+  });
+  const options = {
+    owners: ["Me", "Alex"].map(option),
+    payees: ["Cafe", "Grocer", "Power"].map(option),
+    accounts: ["Checking", "Card"].map(option),
+    institutions: ["Maple Bank"].map(option),
+  };
+  const match = (picked: Partial<typeof EMPTY_RULE_FORM.conditions>) => describeRuleMatch({
+    ...EMPTY_RULE_FORM.conditions,
+    ...picked,
+  }, options);
+
+  it("says nothing until a condition is picked", () => {
+    expect(match({})).toBeUndefined();
+  });
+
+  it("joins several values with and", () => {
+    expect(match({
+      payees: ["Cafe", "Grocer"],
+    })).toBe("This rule will match transactions from Cafe and Grocer.");
+    expect(match({
+      payees: ["Cafe", "Grocer", "Power"],
+    })).toBe("This rule will match transactions from Cafe, Grocer, and Power.");
+  });
+
+  it("names one account, or several accounts", () => {
+    expect(match({
+      payees: ["Cafe"],
+      accounts: ["Checking"],
+    })).toBe("This rule will match transactions from Cafe when charged to the Checking account.");
+    expect(match({
+      accounts: ["Checking", "Card"],
+    })).toBe("This rule will match transactions when charged to the Checking and Card accounts.");
+  });
+
+  it("describes accounts by institution and owner without picked accounts", () => {
+    expect(match({
+      owners: ["Me"],
+    })).toBe("This rule will match transactions when charged to accounts owned by Me.");
+    expect(match({
+      institutions: ["Maple Bank"],
+      owners: ["Me", "Alex"],
+    })).toBe("This rule will match transactions when charged to accounts from Maple Bank owned by Me and Alex.");
+  });
+
+  it("puts every condition in one sentence", () => {
+    expect(match({
+      owners: ["Me"],
+      payees: ["Cafe"],
+      accounts: ["Checking"],
+      institutions: ["Maple Bank"],
+    })).toBe("This rule will match transactions from Cafe when charged to the Checking account from Maple Bank owned by Me.");
   });
 });

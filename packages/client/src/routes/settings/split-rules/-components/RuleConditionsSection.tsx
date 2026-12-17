@@ -2,7 +2,7 @@ import type { SplitRuleForm } from "./useAddSplitRuleForm";
 import type { ConditionField } from "../-utils/splitRuleForm";
 import type { FilterOption } from "@/lib/filterOptions";
 
-import { CONDITION_FIELDS, CONDITION_LABELS, ruleFieldError } from "../-utils/splitRuleForm";
+import { CONDITION_FIELDS, CONDITION_LABELS, describeRuleMatch, ruleFieldError } from "../-utils/splitRuleForm";
 
 import { MultiSelectCombobox } from "@/components/MultiSelectCombobox";
 import { Label } from "@/components/ui/label";
@@ -58,6 +58,19 @@ export function RuleConditionsSection({
                 </form.Field>
               ))}
             </div>
+            <form.Subscribe selector={state => state.values.conditions}>
+              {(conditions) => {
+                const sentence = describeRuleMatch(conditions, options);
+                return sentence && (
+                  <p
+                    aria-live="polite"
+                    className="px-2 text-sm"
+                  >
+                    {sentence}
+                  </p>
+                );
+              }}
+            </form.Subscribe>
             {error && (
               <p
                 id="split-rule-conditions-error"
@@ -80,7 +93,6 @@ function ConditionPicker({
   selected: string[];
   onChange: (selected: string[]) => void; }) {
   const id = `split-rule-${field}`;
-  const names = options.filter(option => selected.includes(option.value)).map(option => option.label);
   return (
     // Padded like `FieldShell` so the pickers line up with the other fields.
     <div className="space-y-2 p-2">
@@ -94,7 +106,6 @@ function ConditionPicker({
         selected={selected}
         onChange={onChange}
       />
-      <p className="text-sm text-muted-foreground">{names.length > 0 ? names.join(", ") : "Any"}</p>
     </div>
   );
 }

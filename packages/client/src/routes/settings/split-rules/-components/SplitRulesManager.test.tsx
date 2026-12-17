@@ -84,7 +84,7 @@ describe("SplitRulesManager", () => {
     fireEvent.keyDown(screen.getByRole("listbox"), {
       key: "Escape",
     });
-    expect(within(dialog).getByText("Corner Cafe, StreamBox")).toBeInTheDocument();
+    expect(within(dialog).getByText("This rule will match transactions from Corner Cafe and StreamBox.")).toBeInTheDocument();
     await pick(dialog, "Split with", "Alex");
     fireEvent.click(within(dialog).getByRole("radio", {
       name: "Custom",

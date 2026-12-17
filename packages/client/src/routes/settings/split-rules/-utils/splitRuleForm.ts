@@ -152,3 +152,39 @@ export function toListRows(
     share: formatShare(rule),
   }));
 }
+
+const AND_LIST = new Intl.ListFormat("en", {
+  type: "conjunction",
+});
+
+/** The picked labels of one condition joined as "A and B" / "A, B, and C"; undefined when none is picked. */
+function joinPicked(ids: readonly string[], options: readonly FilterOption[]): string | undefined {
+  if (ids.length === 0) return undefined;
+  return AND_LIST.format(ids.map(id => options.find(option => option.value === id)?.label ?? "Unknown"));
+}
+
+/** The account part, e.g. " when charged to the Checking account from Maple Bank owned by Me", or "". */
+function accountClause(conditions: SplitRuleConditions, options: Record<ConditionField, FilterOption[]>): string {
+  const accounts = joinPicked(conditions.accounts, options.accounts);
+  const institutions = joinPicked(conditions.institutions, options.institutions);
+  const owners = joinPicked(conditions.owners, options.owners);
+  const hasAccountQualifier = [accounts, institutions, owners].some(part => part !== undefined);
+  if (!hasAccountQualifier) return "";
+  const plural = conditions.accounts.length > 1 ? "s" : "";
+  const target = accounts ? `the ${accounts} account${plural}` : "accounts";
+  const from = institutions ? ` from ${institutions}` : "";
+  const ownedBy = owners ? ` owned by ${owners}` : "";
+  return ` when charged to ${target}${from}${ownedBy}`;
+}
+
+/**
+ * What a rule's conditions match, as a sentence — e.g. "This rule will match transactions from Corner
+ * Cafe and StreamBox when charged to accounts owned by Me." Undefined while no condition is picked.
+ */
+export function describeRuleMatch(conditions: SplitRuleConditions, options: Record<ConditionField, FilterOption[]>): string | undefined {
+  const hasAnyCondition = CONDITION_FIELDS.some(field => conditions[field].length > 0);
+  if (!hasAnyCondition) return undefined;
+  const payees = joinPicked(conditions.payees, options.payees);
+  const from = payees ? ` from ${payees}` : "";
+  return `This rule will match transactions${from}${accountClause(conditions, options)}.`;
+}
