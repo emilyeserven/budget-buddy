@@ -20,7 +20,7 @@ export function useAddSplitRuleForm(onCreated: () => void) {
       value,
     }) => {
       const rule = addRule(toSplitRuleCreate(value));
-      notifySuccess(`Created rule ${rule.name}`);
+      notifySuccess(rule.name ? `Created rule ${rule.name}` : "Created split rule");
       onCreated();
     },
   });

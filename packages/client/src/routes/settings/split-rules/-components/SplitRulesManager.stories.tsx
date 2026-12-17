@@ -22,7 +22,7 @@ type Story = StoryObj<typeof meta>;
 /** No rules yet: the empty table and the "Add rule" button. */
 export const Empty: Story = {};
 
-/** Two rules over the mocked entities and accounts: a half split and a custom percentage. */
+/** Two rules over the mocked entities and accounts: a named half split and an unnamed custom percentage. */
 export const WithRules: Story = {
   beforeEach: () => {
     useSplitRuleStore.setState({
@@ -41,7 +41,7 @@ export const WithRules: Story = {
         }),
         makeSplitRule({
           id: "card",
-          name: "Harbor card bills",
+          name: undefined,
           conditions: {
             owners: [],
             payees: [MOCK_IDS.power, MOCK_IDS.stream],

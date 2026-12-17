@@ -31,11 +31,11 @@ const conditionsSchema = z.object({
 );
 
 /**
- * Validation for a new rule: a name, at least one condition value, someone to split with, and a
+ * Validation for a new rule: an optional name, at least one condition value, someone to split with, and a
  * percentage in (0, 100] for a custom split.
  */
 export const splitRuleFormSchema = z.object({
-  name: z.string().trim().min(1, "Rule name is required"),
+  name: z.string(),
   conditions: conditionsSchema,
   splitter: z.string().refine(value => value !== NONE_VALUE, "Choose who to split with"),
   splitMode: z.enum(SPLIT_MODES),
@@ -70,7 +70,7 @@ export const EMPTY_RULE_FORM: SplitRuleFormValues = {
 /** Valid form values as a new rule, saved as a percentage split like the transaction drawer. */
 export function toSplitRuleCreate(values: SplitRuleFormValues): SplitRuleCreate {
   return {
-    name: values.name.trim(),
+    name: values.name.trim() || undefined,
     conditions: structuredClone(values.conditions),
     splitter: values.splitter,
     splitType: "percent",
@@ -132,7 +132,7 @@ export function conditionOptions(entities: readonly Entity[], accounts: readonly
 /** A rule ready for the Split rules table: names resolved, share formatted. */
 export interface SplitRuleListRow {
   id: string;
-  name: string;
+  name?: string;
   /** One `Label: Name, Name` line per non-empty condition. */
   conditions: string[];
   splitterName: string;

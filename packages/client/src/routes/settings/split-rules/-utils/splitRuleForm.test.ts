@@ -26,8 +26,8 @@ describe("splitRuleFormSchema", () => {
     expect(issuePaths(valid)).toEqual([]);
   });
 
-  it("flags an empty form's name, conditions and splitter", () => {
-    expect(issuePaths(EMPTY_RULE_FORM)).toEqual(["name", "conditions", "splitter"]);
+  it("flags an empty form's conditions and splitter, but not its optional name", () => {
+    expect(issuePaths(EMPTY_RULE_FORM)).toEqual(["conditions", "splitter"]);
   });
 
   it("requires a custom percentage above 0 and up to 100", () => {
@@ -65,6 +65,13 @@ describe("toSplitRuleCreate", () => {
       splitMode: "custom",
       splitPercent: 35,
     }).splitValue).toBe(35);
+  });
+
+  it("leaves a blank name unset", () => {
+    expect(toSplitRuleCreate({
+      ...valid,
+      name: "   ",
+    }).name).toBeUndefined();
   });
 });
 

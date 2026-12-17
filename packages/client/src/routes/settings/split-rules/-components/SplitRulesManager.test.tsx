@@ -62,13 +62,34 @@ describe("SplitRulesManager", () => {
     expect(within(row).getByText("35%")).toBeInTheDocument();
   });
 
-  it("flags the name, conditions and splitter when Create is clicked on an empty form", async () => {
+  it("shows an unnamed rule's conditions without a name", async () => {
+    useSplitRuleStore.setState({
+      rules: [makeSplitRule({
+        name: undefined,
+        conditions: {
+          owners: [],
+          payees: [MOCK_IDS.cafe],
+          accounts: [],
+          institutions: [],
+        },
+        splitter: MOCK_IDS.alex,
+      })],
+    });
+    await renderWithRouter(<SplitRulesManager />);
+    const row = await screen.findByRole("row", {
+      name: /^Payee: Corner Cafe/,
+    });
+    expect(within(row).getByText("Half")).toBeInTheDocument();
+    expect(screen.getAllByRole("columnheader").map(header => header.textContent)).toEqual(["Conditions", "Split with", "Share"]);
+  });
+
+  it("flags the conditions and splitter, but not the optional name, when Create is clicked on an empty form", async () => {
     const dialog = await openDialog();
     fireEvent.click(within(dialog).getByRole("button", {
       name: "Create",
     }));
-    expect(await within(dialog).findByText("Rule name is required")).toBeInTheDocument();
-    expect(within(dialog).getByText("Add at least one condition")).toBeInTheDocument();
+    expect(await within(dialog).findByText("Add at least one condition")).toBeInTheDocument();
+    expect(within(dialog).queryByText(/name is required/i)).not.toBeInTheDocument();
     expect(within(dialog).getByText("Choose who to split with")).toBeInTheDocument();
     expect(useSplitRuleStore.getState().rules).toEqual([]);
   });

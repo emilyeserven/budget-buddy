@@ -20,7 +20,8 @@ export interface SplitRuleConditions {
 
 export interface SplitRule {
   id: string;
-  name: string;
+  /** Optional label shown above the rule's conditions. */
+  name?: string;
   conditions: SplitRuleConditions;
   /** Entity id a matching transaction is split with. */
   splitter: string;
