@@ -1,4 +1,4 @@
-import type { Account, AccountRow, CsvFormat, Entity, InstitutionRow, Item, SplitRule, Transaction, TransactionRow, TransactionSplitRow } from "@app/types";
+import type { Account, AccountRow, BalanceTransaction, CsvFormat, DebtorBalance, Entity, InstitutionRow, Item, OwnerBalances, SplitRule, Transaction, TransactionRow, TransactionSplitRow } from "@app/types";
 
 /**
  * Shared test factories. Construct full shared entity objects in tests, stories, and MSW mocks with
@@ -124,6 +124,36 @@ export function makeSplitRule(overrides: Partial<SplitRule> = {}): SplitRule {
     splitter: "entity-2",
     splitType: "percent",
     splitValue: 50,
+    ...overrides,
+  };
+}
+
+export function makeBalanceTransaction(overrides: Partial<BalanceTransaction> = {}): BalanceTransaction {
+  return {
+    id: "transaction-1",
+    name: "Example transaction",
+    date: "2026-01-01",
+    accountName: "Example account",
+    owed: 5,
+    ...overrides,
+  };
+}
+
+export function makeDebtorBalance(overrides: Partial<DebtorBalance> = {}): DebtorBalance {
+  return {
+    entity: "entity-3",
+    entityName: "Example splitter",
+    totalOwed: 5,
+    transactions: [makeBalanceTransaction()],
+    ...overrides,
+  };
+}
+
+export function makeOwnerBalances(overrides: Partial<OwnerBalances> = {}): OwnerBalances {
+  return {
+    owner: "entity-2",
+    ownerName: "Example owner",
+    debtors: [makeDebtorBalance()],
     ...overrides,
   };
 }

@@ -16,6 +16,7 @@ import { Route as ItemsIndexRouteImport } from './routes/items/index'
 import { Route as InstitutionsIndexRouteImport } from './routes/institutions/index'
 import { Route as ImportIndexRouteImport } from './routes/import/index'
 import { Route as EntitiesIndexRouteImport } from './routes/entities/index'
+import { Route as BalancesIndexRouteImport } from './routes/balances/index'
 import { Route as SettingsSplitRulesIndexRouteImport } from './routes/settings/split-rules/index'
 import { Route as InstitutionsAccountsIndexRouteImport } from './routes/institutions/accounts/index'
 
@@ -54,6 +55,11 @@ const EntitiesIndexRoute = EntitiesIndexRouteImport.update({
   path: '/entities/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BalancesIndexRoute = BalancesIndexRouteImport.update({
+  id: '/balances/',
+  path: '/balances/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsSplitRulesIndexRoute = SettingsSplitRulesIndexRouteImport.update({
   id: '/settings/split-rules/',
   path: '/settings/split-rules/',
@@ -68,6 +74,7 @@ const InstitutionsAccountsIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/balances/': typeof BalancesIndexRoute
   '/entities/': typeof EntitiesIndexRoute
   '/import/': typeof ImportIndexRoute
   '/institutions/': typeof InstitutionsIndexRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/balances': typeof BalancesIndexRoute
   '/entities': typeof EntitiesIndexRoute
   '/import': typeof ImportIndexRoute
   '/institutions': typeof InstitutionsIndexRoute
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/balances/': typeof BalancesIndexRoute
   '/entities/': typeof EntitiesIndexRoute
   '/import/': typeof ImportIndexRoute
   '/institutions/': typeof InstitutionsIndexRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/balances/'
     | '/entities/'
     | '/import/'
     | '/institutions/'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/balances'
     | '/entities'
     | '/import'
     | '/institutions'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/balances/'
     | '/entities/'
     | '/import/'
     | '/institutions/'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BalancesIndexRoute: typeof BalancesIndexRoute
   EntitiesIndexRoute: typeof EntitiesIndexRoute
   ImportIndexRoute: typeof ImportIndexRoute
   InstitutionsIndexRoute: typeof InstitutionsIndexRoute
@@ -199,6 +212,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EntitiesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/balances/': {
+      id: '/balances/'
+      path: '/balances'
+      fullPath: '/balances/'
+      preLoaderRoute: typeof BalancesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/split-rules/': {
       id: '/settings/split-rules/'
       path: '/settings/split-rules'
@@ -218,6 +238,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BalancesIndexRoute: BalancesIndexRoute,
   EntitiesIndexRoute: EntitiesIndexRoute,
   ImportIndexRoute: ImportIndexRoute,
   InstitutionsIndexRoute: InstitutionsIndexRoute,

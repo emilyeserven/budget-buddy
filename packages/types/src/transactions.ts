@@ -32,6 +32,20 @@ export interface TransactionSplit {
   value: number;
 }
 
+/**
+ * The amount a share works out to: a percentage of the total, or its fixed amount. Always positive:
+ * a split shares the total without its sign. A blank value (while editing) counts as nothing.
+ */
+export function shareAmount(
+  share: Pick<TransactionSplit, "type"> & { value?: number },
+  total: number,
+): number {
+  if (share.value === undefined) return 0;
+  return share.type === "percent"
+    ? (Math.abs(total) * share.value) / 100
+    : share.value;
+}
+
 /** A split share with its entity's name resolved. */
 export interface TransactionSplitRow extends TransactionSplit {
   entityName: string;

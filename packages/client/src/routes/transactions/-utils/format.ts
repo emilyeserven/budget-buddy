@@ -1,6 +1,8 @@
 import type { TransactionRow } from "@app/types";
 
-import { isEvenSplit, shareAmount } from "./splitShares";
+import { shareAmount } from "@app/types";
+
+import { isEvenSplit } from "./splitShares";
 
 import { formatCurrency } from "@/lib/format";
 
