@@ -2,13 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { fn } from "storybook/test";
 
-import { ComboboxField } from "./ComboboxField";
-
-import { NONE_VALUE } from "@/lib/selectOptions";
+import { MultiComboboxField } from "./MultiComboboxField";
 
 const meta = {
-  title: "Components/ComboboxField",
-  component: ComboboxField,
+  title: "Components/MultiComboboxField",
+  component: MultiComboboxField,
   args: {
     id: "splitter",
     label: "Split with",
@@ -44,7 +42,7 @@ const meta = {
     ],
     onChange: fn(),
   },
-} satisfies Meta<typeof ComboboxField>;
+} satisfies Meta<typeof MultiComboboxField>;
 
 export default meta;
 
@@ -53,14 +51,14 @@ type Story = StoryObj<typeof meta>;
 /** Nothing picked: the trigger reads "None". */
 export const Empty: Story = {
   args: {
-    value: NONE_VALUE,
+    value: [],
   },
 };
 
-/** A value picked as an unsaved edit: the trigger shows its label and the field is shaded. */
+/** Two values picked as an unsaved edit: the trigger lists their labels and the field is shaded. */
 export const Changed: Story = {
   args: {
-    value: "jo",
+    value: ["alex", "jo"],
     changed: true,
   },
 };

@@ -1,4 +1,4 @@
-import type { Account, AccountRow, CsvFormat, Entity, InstitutionRow, Item, Transaction, TransactionRow } from "@app/types";
+import type { Account, AccountRow, CsvFormat, Entity, InstitutionRow, Item, Transaction, TransactionRow, TransactionSplitRow } from "@app/types";
 
 /**
  * Shared test factories. Construct full shared entity objects in tests, stories, and MSW mocks with
@@ -31,9 +31,21 @@ export function makeTransaction(overrides: Partial<Transaction> = {}): Transacti
   };
 }
 
+/** One person's share, with its name resolved (also usable wherever a plain `TransactionSplit` is). */
+export function makeTransactionSplit(overrides: Partial<TransactionSplitRow> = {}): TransactionSplitRow {
+  return {
+    entity: "entity-3",
+    type: "percent",
+    value: 50,
+    entityName: "Example splitter",
+    ...overrides,
+  };
+}
+
 export function makeTransactionRow(overrides: Partial<TransactionRow> = {}): TransactionRow {
   return {
-    ...makeTransaction(),
+    // A row's splits carry names, so the plain transaction's (unnamed) splits don't carry over.
+    ...makeTransaction() as Omit<Transaction, "splits">,
     accountName: "Example account",
     owner: "entity-2",
     ownerName: "Example owner",

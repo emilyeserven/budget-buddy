@@ -1,4 +1,6 @@
 // @vitest-environment node
+import type { OwnedTransaction, TransactionFormValues } from "./transactionForm";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -9,59 +11,99 @@ import {
   transactionFormSchema,
 } from "./transactionForm";
 
-import { NONE_VALUE } from "@/lib/selectOptions";
-import { makeEntity, makeTransaction } from "@/test-utils/factories";
+import { makeEntity, makeTransaction, makeTransactionSplit } from "@/test-utils/factories";
 
-const split = makeTransaction({
+const OWNER = "sam";
+
+const owned = (overrides: Partial<OwnedTransaction> = {}): OwnedTransaction => ({
+  ...makeTransaction(),
+  owner: OWNER,
+  ...overrides,
+});
+
+const split = owned({
   total: -80,
-  splitter: "alex",
-  splitType: "percent",
-  splitValue: 40,
+  splits: [makeTransactionSplit({
+    entity: "alex",
+    value: 40,
+  })],
   description: "November",
   url: "https://example.com/orders/1234",
 });
 
-const fixedSplit = makeTransaction({
+const fixedSplit = owned({
   total: -16,
-  splitter: "alex",
-  splitType: "fixed",
-  splitValue: 4,
+  splits: [makeTransactionSplit({
+    entity: "alex",
+    type: "fixed",
+    value: 4,
+  })],
 });
 
-const issuePaths = (values: ReturnType<typeof toFormValues>) =>
-  transactionFormSchema.safeParse(values).error?.issues.map(issue => issue.path.join(".")) ?? [];
+/** $45 between Sam (the owner), Alex and Jo: $15 each. */
+const evenSplit = owned({
+  total: -45,
+  splits: ["sam", "alex", "jo"].map(entity => makeTransactionSplit({
+    entity,
+    type: "fixed",
+    value: 15,
+  })),
+});
+
+/** $300: Sam 50%, Alex 25%, Jo a fixed $75. */
+const customSplit = owned({
+  total: -300,
+  splits: [
+    makeTransactionSplit({
+      entity: "sam",
+      value: 50,
+    }),
+    makeTransactionSplit({
+      entity: "alex",
+      value: 25,
+    }),
+    makeTransactionSplit({
+      entity: "jo",
+      type: "fixed",
+      value: 75,
+    }),
+  ],
+});
+
+const issuePaths = (values: TransactionFormValues, total = -80) =>
+  transactionFormSchema(total).safeParse(values).error?.issues.map(issue => issue.path.join(".")) ?? [];
 
 describe("toFormValues", () => {
-  it("uses the None sentinel, an empty description and a Half split for unset fields", () => {
-    const values = toFormValues(makeTransaction({
+  it("uses an empty description, no splitters and a Half split for unset fields", () => {
+    const values = toFormValues(owned({
       description: undefined,
       url: undefined,
-      splitter: undefined,
-      splitType: undefined,
-      splitValue: undefined,
+      splits: undefined,
     }));
     expect(values).toMatchObject({
       description: "",
       url: "",
-      splitter: NONE_VALUE,
+      splitters: [],
       splitMode: "half",
       splitPercent: undefined,
+      splitEvenly: true,
     });
   });
 
   it("maps 50% and 100% splits to the Half and Full presets", () => {
-    expect(toFormValues({
-      ...split,
-      splitValue: 50,
-    }).splitMode).toBe("half");
-    expect(toFormValues({
-      ...split,
-      splitValue: 100,
-    }).splitMode).toBe("full");
+    const withPercent = (value: number) => owned({
+      splits: [makeTransactionSplit({
+        entity: "alex",
+        value,
+      })],
+    });
+    expect(toFormValues(withPercent(50)).splitMode).toBe("half");
+    expect(toFormValues(withPercent(100)).splitMode).toBe("full");
   });
 
   it("maps any other percentage to a custom split", () => {
     expect(toFormValues(split)).toMatchObject({
+      splitters: ["alex"],
       splitMode: "custom",
       splitPercent: 40,
     });
@@ -73,11 +115,66 @@ describe("toFormValues", () => {
       splitPercent: 25,
     });
   });
+
+  it("reopens an even split between several people as Split Evenly", () => {
+    expect(toFormValues(evenSplit)).toMatchObject({
+      splitters: ["alex", "jo"],
+      splitEvenly: true,
+    });
+  });
+
+  it("reopens an uneven split as table shares, the owner first", () => {
+    expect(toFormValues(customSplit)).toMatchObject({
+      splitters: ["alex", "jo"],
+      splitEvenly: false,
+      shares: [
+        {
+          entity: "sam",
+          type: "percent",
+          value: 50,
+        },
+        {
+          entity: "alex",
+          type: "percent",
+          value: 25,
+        },
+        {
+          entity: "jo",
+          type: "fixed",
+          value: 75,
+        },
+      ],
+    });
+  });
+
+  it("gives an unlisted owner the remainder as a fixed share", () => {
+    const values = toFormValues(owned({
+      total: -100,
+      splits: [
+        makeTransactionSplit({
+          entity: "alex",
+          value: 30,
+        }),
+        makeTransactionSplit({
+          entity: "jo",
+          type: "fixed",
+          value: 20,
+        }),
+      ],
+    }));
+    expect(values.splitEvenly).toBe(false);
+    expect(values.shares[0]).toEqual({
+      entity: OWNER,
+      type: "fixed",
+      value: 50,
+    });
+  });
 });
 
 describe("transactionFormSchema", () => {
-  it("accepts a saved transaction", () => {
+  it("accepts saved transactions", () => {
     expect(issuePaths(toFormValues(split))).toEqual([]);
+    expect(issuePaths(toFormValues(customSplit), customSplit.total)).toEqual([]);
   });
 
   it("requires a non-blank name", () => {
@@ -121,8 +218,45 @@ describe("transactionFormSchema", () => {
     })).toEqual([]);
     expect(issuePaths({
       ...blank,
-      splitter: NONE_VALUE,
+      splitters: [],
     })).toEqual([]);
+  });
+
+  it("flags a blank, negative or over-100% share", () => {
+    const values = toFormValues(customSplit);
+    expect(issuePaths({
+      ...values,
+      shares: [
+        {
+          ...values.shares[0],
+          value: undefined,
+        },
+        {
+          ...values.shares[1],
+          value: 101,
+        },
+        {
+          ...values.shares[2],
+          value: -1,
+        },
+      ],
+    }, customSplit.total)).toEqual(["shares.0.value", "shares.1.value", "shares.2.value"]);
+  });
+
+  it("requires the shares to add up to the total, unless split evenly", () => {
+    const values = {
+      ...toFormValues(customSplit),
+      shares: toFormValues(customSplit).shares.map(share => ({
+        ...share,
+        type: "fixed" as const,
+        value: 10,
+      })),
+    };
+    expect(issuePaths(values, customSplit.total)).toEqual(["shares"]);
+    expect(issuePaths({
+      ...values,
+      splitEvenly: true,
+    }, customSplit.total)).toEqual([]);
   });
 });
 
@@ -148,9 +282,11 @@ describe("toTransactionUpdate", () => {
   });
 
   it("sends nothing for a field edited back to its saved value", () => {
-    expect(toTransactionUpdate(split, toFormValues(split))).toEqual({
-      id: split.id,
-    });
+    for (const transaction of [split, fixedSplit, evenSplit, customSplit]) {
+      expect(toTransactionUpdate(transaction, toFormValues(transaction))).toEqual({
+        id: transaction.id,
+      });
+    }
   });
 
   it("saves a preset as a percentage", () => {
@@ -159,7 +295,11 @@ describe("toTransactionUpdate", () => {
       splitMode: "half",
     })).toEqual({
       id: split.id,
-      splitValue: 50,
+      splits: [{
+        entity: "alex",
+        type: "percent",
+        value: 50,
+      }],
     });
   });
 
@@ -179,9 +319,70 @@ describe("toTransactionUpdate", () => {
       splitPercent: 30,
     })).toEqual({
       id: fixedSplit.id,
-      splitType: "percent",
-      splitValue: 30,
+      splits: [{
+        entity: "alex",
+        type: "percent",
+        value: 30,
+      }],
     });
+  });
+
+  it("saves Split Evenly as fixed amounts for everyone, the owner included", () => {
+    expect(toTransactionUpdate(split, {
+      ...toFormValues(split),
+      splitters: ["alex", "jo"],
+      splitEvenly: true,
+    }).splits).toEqual([
+      {
+        entity: OWNER,
+        type: "fixed",
+        value: 26.67,
+      },
+      {
+        entity: "alex",
+        type: "fixed",
+        value: 26.67,
+      },
+      {
+        entity: "jo",
+        type: "fixed",
+        value: 26.66,
+      },
+    ]);
+  });
+
+  it("saves the table's shares as entered", () => {
+    const values = toFormValues(customSplit);
+    expect(toTransactionUpdate(customSplit, {
+      ...values,
+      shares: [
+        {
+          ...values.shares[0],
+          value: 40,
+        },
+        {
+          ...values.shares[1],
+          value: 35,
+        },
+        values.shares[2],
+      ],
+    }).splits).toEqual([
+      {
+        entity: OWNER,
+        type: "percent",
+        value: 40,
+      },
+      {
+        entity: "alex",
+        type: "percent",
+        value: 35,
+      },
+      {
+        entity: "jo",
+        type: "fixed",
+        value: 75,
+      },
+    ]);
   });
 
   it("unsets the split and a blanked description and URL", () => {
@@ -189,14 +390,12 @@ describe("toTransactionUpdate", () => {
       ...toFormValues(split),
       description: " ",
       url: " ",
-      splitter: NONE_VALUE,
+      splitters: [],
     })).toEqual({
       id: split.id,
       description: undefined,
       url: undefined,
-      splitter: undefined,
-      splitType: undefined,
-      splitValue: undefined,
+      splits: undefined,
     });
   });
 });
@@ -256,14 +455,14 @@ describe("groupSplitterOptions", () => {
     ]);
   });
 
-  it("keeps the owner when they're already the saved splitter", () => {
+  it("keeps the owner when they're already a saved splitter", () => {
     const owner = makeEntity({
       id: "alex",
       name: "Alex",
       type: "household",
     });
     expect(groupSplitterOptions([owner], "alex")).toEqual([]);
-    expect(groupSplitterOptions([owner], "alex", "alex")[0].options).toEqual([{
+    expect(groupSplitterOptions([owner], "alex", ["alex"])[0].options).toEqual([{
       value: "alex",
       label: "Alex",
     }]);

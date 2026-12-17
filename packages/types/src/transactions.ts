@@ -1,4 +1,4 @@
-/** Transactions — a single charge on an account, optionally split with one other entity. */
+/** Transactions — a single charge on an account, optionally split between several entities. */
 
 import type { SplitType } from "./entities.js";
 
@@ -15,12 +15,26 @@ export interface Transaction {
   description?: string;
   /** A link for the transaction, e.g. its order page or receipt (http/https only). */
   url?: string;
-  /** Entity id the transaction is split with. */
-  splitter?: string;
-  splitType?: SplitType;
-  splitValue?: number;
+  /**
+   * Who pays what share. The account owner keeps whatever isn't listed, so a one-person split is just
+   * that person's share; a split between several people lists the owner too.
+   */
+  splits?: TransactionSplit[];
   /** Entity id that charged the transaction. */
   payee: string;
+}
+
+/** One person's share of a transaction: a percentage of its total, or a fixed amount. */
+export interface TransactionSplit {
+  /** Entity id of the person paying this share. */
+  entity: string;
+  type: SplitType;
+  value: number;
+}
+
+/** A split share with its entity's name resolved. */
+export interface TransactionSplitRow extends TransactionSplit {
+  entityName: string;
 }
 
 /** A transaction with its account/payee/splitter names resolved, ready to render in a table. */
@@ -31,11 +45,11 @@ export interface TransactionRow extends Transaction {
   /** Display name of the account's owner. */
   ownerName: string;
   payeeName: string;
-  splitterName?: string;
+  splits?: TransactionSplitRow[];
 }
 
 /** Transaction fields a user can edit; the imported ones (date, time, total, account) are fixed. */
-export type EditableTransactionField = "name" | "payee" | "description" | "url" | "splitter" | "splitType" | "splitValue";
+export type EditableTransactionField = "name" | "payee" | "description" | "url" | "splits";
 
 /** A partial edit of one transaction, keyed by id. */
 export type TransactionUpdate = Pick<Transaction, "id"> & Partial<Pick<Transaction, EditableTransactionField>>;

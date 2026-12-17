@@ -35,6 +35,8 @@ describe("TransactionsTable", () => {
     expect(screen.getAllByRole("row")).toHaveLength(MOCK_TRANSACTIONS.length + 1);
     expect(screen.getByText("Riverside Power")).toBeInTheDocument();
     expect(screen.getByText("40% w/ Alex")).toBeInTheDocument();
+    expect(screen.getByText("Even w/ Alex, Jordan")).toBeInTheDocument();
+    expect(screen.getByText("Custom w/ Alex, Jordan")).toBeInTheDocument();
     expect(screen.getByText("-$84.50")).toBeInTheDocument();
   });
 
@@ -212,6 +214,32 @@ describe("TransactionsTable", () => {
         name: "Save",
       }));
       await waitFor(() => expect(screen.queryByText("40% w/ Alex")).not.toBeInTheDocument());
+    });
+
+    it("saves an even split between several people and lists each share read-only", async () => {
+      const drawer = await openEditor("Electric bill");
+      fireEvent.click(within(drawer).getByRole("combobox", {
+        name: "Split with",
+      }));
+      fireEvent.click(await screen.findByRole("option", {
+        name: "Jordan",
+      }));
+      expect(within(drawer).getByRole("checkbox", {
+        name: "Split Evenly",
+      })).toBeChecked();
+
+      fireEvent.click(within(drawer).getByRole("button", {
+        name: "Save",
+      }));
+      const shares = await within(drawer).findByRole("list", {
+        name: "Split shares",
+      });
+      expect(within(drawer).getByText("Even w/ Alex, Jordan")).toBeInTheDocument();
+      expect(within(shares).getAllByRole("listitem").map(item => item.textContent)).toEqual([
+        "Me$28.17",
+        "Alex$28.17",
+        "Jordan$28.16",
+      ]);
     });
   });
 });

@@ -1,4 +1,4 @@
-import type { Transaction } from "@app/types";
+import type { OwnedTransaction } from "../-utils/transactionForm";
 
 import { useForm } from "@tanstack/react-form";
 
@@ -11,12 +11,12 @@ import { useUpdateTransaction } from "@/hooks/useTransactions";
  * (a field is shaded while it differs from its saved value) and Save sends only the changed fields —
  * a draft-then-Save editor like the edit-entity dialog, not per-field auto-save.
  */
-export function useEditTransactionForm(transaction: Transaction, onSaved: () => void) {
+export function useEditTransactionForm(transaction: OwnedTransaction, onSaved: () => void) {
   const updateTransaction = useUpdateTransaction();
   return useForm({
     defaultValues: toFormValues(transaction),
     validators: {
-      onChange: transactionFormSchema,
+      onChange: transactionFormSchema(transaction.total),
     },
     onSubmit: async ({
       value,
